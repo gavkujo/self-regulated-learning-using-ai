@@ -91,7 +91,18 @@ def analytics():
             'engagement': {
                 'total_quizzes': 0,
                 'journal_entries': 0,
-                'topic_stats': {'completed': 0, 'in_progress': 0, 'not_started': 2}
+                'topic_stats': {'completed': 0, 'in_progress': 0, 'not_started': 2},
+                'overall_engagement': 0,
+                'goal_specificity_score': 0,
+                'reflection_depth_score': 0
+            },
+            'quiz': {
+                'percentage': 0,
+                'correct_answers': 0
+            },
+            'predicted': {
+                'letter_grade': 'N/A',
+                'percentage': 0
             }
         })
     except Exception as e:
