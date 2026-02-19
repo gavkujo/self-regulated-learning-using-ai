@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}ELARA - Students{% endblock %}
+
+{% block content %}
+<div class="students-container">
+    <div class="page-header">
+        <div>
+            <h1>{{ course.title }}</h1>
+            <p>Student Activity & Performance</p>
+        </div>
+        <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <i class="fas fa-users"></i>
+            <h3>{{ stats.student_count }}</h3>
+            <p>Total Students</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-chart-line"></i>
+            <h3>{{ stats.avg_progress }}%</h3>
+            <p>Avg Progress</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-star"></i>
+            <h3>{{ stats.avg_quiz_score }}%</h3>
+            <p>Avg Quiz Score</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-fire"></i>
+            <h3>{{ stats.active_students }}</h3>
+            <p>Active (7 days)</p>
+        </div>
+    </div>
+
+    <div class="students-table-container">
+        <h2>Student List</h2>
+        {% if students %}
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Progress</th>
+                    <th>Quizzes</th>
+                    <th>Journals</th>
+                    <th>Avg Score</th>
+                    <th>Last Activity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td><strong>{{ student.username }}</strong></td>
+                    <td>
+                        <div class="progress-bar-small">
+                            <div class="progress-fill" style="width: {{ student.progress }}%"></div>
+                        </div>
+                        <span class="progress-text">{{ student.progress|round }}%</span>
+                    </td>
+                    <td>{{ student.quiz_count }}</td>
+                    <td>{{ student.journal_count }}</td>
+                    <td>
+                        <span class="score-badge {% if student.avg_score >= 80 %}score-high{% elif student.avg_score >= 60 %}score-mid{% else %}score-low{% endif %}">
+                            {{ student.avg_score }}%
+                        </span>
+                    </td>
+                    <td>{{ student.last_activity.strftime('%Y-%m-%d') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-user-graduate"></i>
+            <p>No students enrolled yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.students-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    margin-bottom: 5px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.stat-card i {
+    font-size: 2.5rem;
+    color: #2196F3;
+    margin-bottom: 10px;
+}
+
+.stat-card h3 {
+    font-size: 2rem;
+    margin: 10px 0 5px;
+}
+
+.stat-card p {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.students-table-container {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.students-table-container h2 {
+    margin-bottom: 20px;
+}
+
+.students-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.students-table th {
+    text-align: left;
+    padding: 12px;
+    background: #f5f5f5;
+    font-weight: 600;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.students-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.students-table tr:hover {
+    background: #fafafa;
+}
+
+.progress-bar-small {
+    width: 100px;
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #4CAF50;
+    transition: width 0.3s;
+}
+
+.progress-text {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.score-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.score-high {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.score-mid {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.score-low {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    margin-bottom: 15px;
+}
+</style>
+{% endblock %}

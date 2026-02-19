@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}ELARA - Course Admins{% endblock %}
+
+{% block content %}
+<div class="admins-container">
+    <div class="page-header">
+        <div>
+            <h1>{{ course.title }}</h1>
+            <p>Manage Course Administrators</p>
+        </div>
+        <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="add-admin-section">
+        <h3>Add Administrator</h3>
+        <form id="addAdminForm" class="add-admin-form">
+            <input type="text" id="adminUsername" placeholder="Enter teacher username" required>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Admin
+            </button>
+        </form>
+    </div>
+
+    <div class="admins-list">
+        <h3>Current Administrators</h3>
+        {% if admins %}
+        <div class="admin-cards">
+            {% for admin in admins %}
+            <div class="admin-card">
+                <div class="admin-info">
+                    <i class="fas fa-user-shield"></i>
+                    <div>
+                        <strong>{{ admin.username }}</strong>
+                        {% if admin.get('is_creator') %}
+                        <span class="badge badge-primary">Creator</span>
+                        {% endif %}
+                        <small>Added {{ admin.added_at.strftime('%Y-%m-%d') }}</small>
+                    </div>
+                </div>
+                {% if not admin.get('is_creator') %}
+                <button class="btn btn-sm btn-danger" onclick="removeAdmin({{ admin.id }})">
+                    <i class="fas fa-times"></i> Remove
+                </button>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-text">No additional administrators</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('adminUsername').value;
+    
+    const response = await fetch('/api/teacher/course/{{ course_id }}/admin', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username})
+    });
+    
+    const data = await response.json();
+    alert(data.message);
+    if (data.success) location.reload();
+});
+
+async function removeAdmin(userId) {
+    if (!confirm('Remove this administrator?')) return;
+    
+    const response = await fetch(`/api/teacher/course/{{ course_id }}/admin/${userId}`, {
+        method: 'DELETE'
+    });
+    
+    const data = await response.json();
+    alert(data.message);
+    if (data.success) location.reload();
+}
+</script>
+
+<style>
+.admins-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.add-admin-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.add-admin-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.add-admin-form input {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+}
+
+.admins-list {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.admin-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.admin-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+}
+
+.admin-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-info i {
+    font-size: 1.5rem;
+    color: #2196F3;
+}
+
+.admin-info small {
+    display: block;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-left: 8px;
+}
+
+.empty-text {
+    color: #999;
+    text-align: center;
+    padding: 20px;
+}
+</style>
+{% endblock %}

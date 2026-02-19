@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}ELARA - Edit Course{% endblock %}
+
+{% block content %}
+<div class="editor-container">
+    <div class="editor-header">
+        <div>
+            <h1>{{ course.title }}</h1>
+            <p>Edit course content and structure</p>
+        </div>
+        <div class="header-actions">
+            <button id="saveBtn" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <button id="publishBtn" class="btn btn-success">
+                <i class="fas fa-globe"></i> {{ 'Unpublish' if course.is_published else 'Publish' }}
+            </button>
+            <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </div>
+
+    <div class="editor-layout">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3>Course Structure</h3>
+                <button id="addTopicBtn" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Add Topic
+                </button>
+            </div>
+            <div id="topicsList" class="topics-list"></div>
+        </div>
+
+        <div class="content-editor">
+            <div id="editorContent">
+                <div class="welcome-message">
+                    <i class="fas fa-arrow-left"></i>
+                    <p>Select a topic from the sidebar or add a new one to start editing</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let courseData = {{ content|tojson }};
+let currentTopicIndex = null;
+
+function renderTopicsList() {
+    const list = document.getElementById('topicsList');
+    list.innerHTML = '';
+    
+    courseData.topics.forEach((topic, index) => {
+        const item = document.createElement('div');
+        item.className = 'topic-item' + (index === currentTopicIndex ? ' active' : '');
+        item.innerHTML = `
+            <div class="topic-info" onclick="selectTopic(${index})">
+                <i class="fas fa-book"></i>
+                <span>${topic.title || 'Untitled Topic'}</span>
+            </div>
+            <button class="btn-icon" onclick="deleteTopic(${index})" title="Delete">
+                <i class="fas fa-trash"></i>
+            </button>
+        `;
+        list.appendChild(item);
+    });
+}
+
+function selectTopic(index) {
+    currentTopicIndex = index;
+    renderTopicsList();
+    renderTopicEditor(courseData.topics[index]);
+}
+
+function renderTopicEditor(topic) {
+    const editor = document.getElementById('editorContent');
+    editor.innerHTML = `
+        <div class="topic-editor">
+            <div class="form-group">
+                <label>Topic ID</label>
+                <input type="text" class="form-control" value="${topic.id || ''}" 
+                       onchange="updateTopic('id', this.value)">
+            </div>
+            
+            <div class="form-group">
+                <label>Topic Title</label>
+                <input type="text" class="form-control" value="${topic.title || ''}" 
+                       onchange="updateTopic('title', this.value)">
+            </div>
+            
+            <div class="pages-section">
+                <div class="section-header">
+                    <h3>Pages</h3>
+                    <button class="btn btn-sm btn-primary" onclick="addPage()">
+                        <i class="fas fa-plus"></i> Add Page
+                    </button>
+                </div>
+                <div id="pagesList"></div>
+            </div>
+        </div>
+    `;
+    renderPagesList(topic.pages || []);
+}
+
+function renderPagesList(pages) {
+    const list = document.getElementById('pagesList');
+    list.innerHTML = '';
+    
+    pages.forEach((page, index) => {
+        const item = document.createElement('div');
+        item.className = 'page-item';
+        item.innerHTML = `
+            <div class="page-header">
+                <strong>Page ${index + 1}: ${page.title || 'Untitled'}</strong>
+                <button class="btn-icon" onclick="deletePage(${index})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="Page ID" 
+                       value="${page.id || ''}" onchange="updatePage(${index}, 'id', this.value)">
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="Page Title" 
+                       value="${page.title || ''}" onchange="updatePage(${index}, 'title', this.value)">
+            </div>
+            <div class="sections-container" id="sections-${index}"></div>
+            <button class="btn btn-sm btn-outline" onclick="addSection(${index})">
+                <i class="fas fa-plus"></i> Add Section
+            </button>
+        `;
+        list.appendChild(item);
+        renderSections(index, page.sections || []);
+    });
+}
+
+function renderSections(pageIndex, sections) {
+    const container = document.getElementById(`sections-${pageIndex}`);
+    container.innerHTML = '';
+    
+    sections.forEach((section, sIndex) => {
+        const item = document.createElement('div');
+        item.className = 'section-item';
+        item.innerHTML = `
+            <div class="section-header">
+                <select onchange="updateSection(${pageIndex}, ${sIndex}, 'type', this.value)">
+                    <option value="text" ${section.type === 'text' ? 'selected' : ''}>Text</option>
+                    <option value="image" ${section.type === 'image' ? 'selected' : ''}>Image</option>
+                    <option value="video" ${section.type === 'video' ? 'selected' : ''}>Video</option>
+                </select>
+                <button class="btn-icon" onclick="deleteSection(${pageIndex}, ${sIndex})">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <textarea class="form-control" rows="4" placeholder="Content (Markdown for text, URL for image/video)"
+                      onchange="updateSection(${pageIndex}, ${sIndex}, 'content', this.value)">${section.content || ''}</textarea>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function updateTopic(field, value) {
+    courseData.topics[currentTopicIndex][field] = value;
+    renderTopicsList();
+}
+
+function updatePage(pageIndex, field, value) {
+    courseData.topics[currentTopicIndex].pages[pageIndex][field] = value;
+}
+
+function updateSection(pageIndex, sectionIndex, field, value) {
+    courseData.topics[currentTopicIndex].pages[pageIndex].sections[sectionIndex][field] = value;
+}
+
+function addTopic() {
+    const newTopic = {
+        id: `topic${courseData.topics.length + 1}`,
+        title: 'New Topic',
+        pages: []
+    };
+    courseData.topics.push(newTopic);
+    renderTopicsList();
+    selectTopic(courseData.topics.length - 1);
+}
+
+function deleteTopic(index) {
+    if (confirm('Delete this topic?')) {
+        courseData.topics.splice(index, 1);
+        currentTopicIndex = null;
+        renderTopicsList();
+        document.getElementById('editorContent').innerHTML = '<div class="welcome-message"><p>Topic deleted</p></div>';
+    }
+}
+
+function addPage() {
+    if (!courseData.topics[currentTopicIndex].pages) {
+        courseData.topics[currentTopicIndex].pages = [];
+    }
+    courseData.topics[currentTopicIndex].pages.push({
+        id: `page${courseData.topics[currentTopicIndex].pages.length + 1}`,
+        title: 'New Page',
+        sections: []
+    });
+    renderTopicEditor(courseData.topics[currentTopicIndex]);
+}
+
+function deletePage(index) {
+    if (confirm('Delete this page?')) {
+        courseData.topics[currentTopicIndex].pages.splice(index, 1);
+        renderTopicEditor(courseData.topics[currentTopicIndex]);
+    }
+}
+
+function addSection(pageIndex) {
+    if (!courseData.topics[currentTopicIndex].pages[pageIndex].sections) {
+        courseData.topics[currentTopicIndex].pages[pageIndex].sections = [];
+    }
+    courseData.topics[currentTopicIndex].pages[pageIndex].sections.push({
+        type: 'text',
+        content: ''
+    });
+    renderTopicEditor(courseData.topics[currentTopicIndex]);
+}
+
+function deleteSection(pageIndex, sectionIndex) {
+    courseData.topics[currentTopicIndex].pages[pageIndex].sections.splice(sectionIndex, 1);
+    renderTopicEditor(courseData.topics[currentTopicIndex]);
+}
+
+document.getElementById('addTopicBtn').onclick = addTopic;
+
+document.getElementById('saveBtn').onclick = async () => {
+    const response = await fetch('/api/teacher/course/{{ course_id }}/content', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({content: courseData})
+    });
+    const data = await response.json();
+    alert(data.message);
+};
+
+document.getElementById('publishBtn').onclick = async () => {
+    const isPublished = {{ 'true' if course.is_published else 'false' }};
+    const response = await fetch('/api/teacher/course/{{ course_id }}/publish', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({is_published: !isPublished})
+    });
+    const data = await response.json();
+    alert(data.message);
+    if (data.success) location.reload();
+};
+
+renderTopicsList();
+</script>
+
+<style>
+.editor-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.editor-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    height: calc(100vh - 200px);
+}
+
+.sidebar {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    overflow-y: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.topics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.topic-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.topic-item:hover {
+    background: #f5f5f5;
+}
+
+.topic-item.active {
+    background: #E3F2FD;
+    border-left: 3px solid #2196F3;
+}
+
+.topic-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.btn-icon:hover {
+    color: #f44336;
+}
+
+.content-editor {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    overflow-y: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.welcome-message {
+    text-align: center;
+    padding: 100px 20px;
+    color: #999;
+}
+
+.welcome-message i {
+    font-size: 3rem;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.pages-section {
+    margin-top: 30px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.page-item {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.section-item {
+    background: white;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    border: 1px solid #e0e0e0;
+}
+
+.section-item select {
+    padding: 5px 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+}
+</style>
+{% endblock %}
