@@ -98,15 +98,27 @@ def analytics():
         performance_journals = len([j for j in journal_entries if j.journal_type == 'performance'])
         reflection_journals = len([j for j in journal_entries if j.journal_type == 'reflection'])
         
-        # Calculate page-based analytics for incomplete courses only
+        # Calculate LIFETIME pages viewed and total time for engagement score
+        lifetime_pages_viewed = 0
+        lifetime_total_time_seconds = 0
+        
+        # Get all page progress records for this user across ALL courses
+        for enrollment in enrollments:
+            all_page_progress = LearningProgress.query.filter_by(
+                enrollment_id=enrollment.id
+            ).filter(LearningProgress.page_id.isnot(None)).all()
+            
+            lifetime_pages_viewed += len(all_page_progress)
+            lifetime_total_time_seconds += sum(p.time_spent or 0 for p in all_page_progress)
+        
+        # Calculate page-based analytics for PIE CHART (incomplete courses only)
         total_pages_incomplete = 0
-        pages_viewed = 0
+        pages_viewed_incomplete = 0
         pages_completed = 0
         completed_topics_count = 0
-        total_time_seconds = 0
         
         for enrollment in enrollments:
-            if enrollment.progress >= 100:  # Skip completed courses
+            if enrollment.progress >= 100:  # Skip completed courses for pie chart
                 continue
                 
             course = enrollment.course
@@ -146,18 +158,17 @@ def analytics():
                         ).first()
                         
                         if page_progress:
-                            pages_viewed += 1
-                            total_time_seconds += page_progress.time_spent or 0
+                            pages_viewed_incomplete += 1
         
-        # Fix negative values
-        pages_in_progress = max(0, pages_viewed)
-        pages_not_started = max(0, total_pages_incomplete - pages_viewed - pages_completed)
+        # Fix negative values for pie chart
+        pages_in_progress = max(0, pages_viewed_incomplete)
+        pages_not_started = max(0, total_pages_incomplete - pages_viewed_incomplete - pages_completed)
         
-        # Calculate normalized engagement score
+        # Calculate normalized engagement score using LIFETIME data
         engagement_score = 0
-        if total_time_seconds > 0 and pages_viewed > 0:
+        if lifetime_total_time_seconds > 0 and lifetime_pages_viewed > 0:
             # Normalize: pages per minute * 50
-            engagement_score += min((pages_viewed / (total_time_seconds / 60)) * 50, 50)
+            engagement_score += min((lifetime_pages_viewed / (lifetime_total_time_seconds / 60)) * 50, 50)
         if performance_journals > 0:
             engagement_score += min((total_quizzes / performance_journals) * 25, 25)
         if reflection_journals > 0:
@@ -183,8 +194,8 @@ def analytics():
             'engagement': {
                 'total_quizzes': total_quizzes,
                 'journal_entries': len(journal_entries),
-                'pages_viewed': pages_viewed,
-                'total_time_spent': total_time_seconds // 3600,
+                'pages_viewed': lifetime_pages_viewed,
+                'total_time_spent': lifetime_total_time_seconds // 3600,
                 'topic_stats': {
                     'completed': pages_completed,
                     'in_progress': pages_in_progress,
