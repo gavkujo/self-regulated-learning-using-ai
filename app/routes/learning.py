@@ -57,7 +57,7 @@ def journal(course_id):
         flash('Course not found', 'danger')
         return redirect(url_for('courses.courses'))
     
-    # Get journal entries
+    # Get journal entries (sorted by latest first)
     forethought_entries = JournalEntry.query.filter_by(
         user_id=user_id,
         course_id=course_id,

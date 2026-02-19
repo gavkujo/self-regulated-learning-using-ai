@@ -1,6 +1,6 @@
 {% extends "chat_base.html" %}
 
-{% block title %}Vision-Learning - {{ chat_type|capitalize }} Support{% endblock %}
+{% block title %}ELARA - {{ chat_type|capitalize }} Support{% endblock %}
 
 {% block content %}
 <div class="chat-container">
@@ -472,6 +472,67 @@
         });
         
         // Send message to server
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            const courseId = this.getAttribute('data-course-id');
+            const chatType = this.getAttribute('data-chat-type');
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            chatInput.value = '';
+            
+            // Add loading message
+            const loadingMessage = addMessage('<div class="loading-dots"><span>.</span><span>.</span><span>.</span></div> Thinking...', 'assistant');
+            
+            // Send to API
+            fetch('/api/chat/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    course_id: courseId,
+                    chat_type: chatType,
+                    message: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove loading message
+                loadingMessage.remove();
+                
+                if (data.success) {
+                    addMessage(data.response, 'assistant');
+                } else {
+                    addMessage('Sorry, I encountered an error. Please try again.', 'assistant');
+                }
+            })
+            .catch(error => {
+                // Remove loading message
+                loadingMessage.remove();
+                addMessage('An error occurred. Please try again.', 'assistant');
+            });
+        });
+        
+        // Function to add message to chat
+        function addMessage(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content;
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            
+            scrollToBottom();
+            return messageDiv;
+        }
     });
 </script>
 {% endblock %}

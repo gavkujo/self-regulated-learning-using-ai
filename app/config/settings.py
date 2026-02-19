@@ -25,7 +25,7 @@ class DevelopmentConfig(Config):
 class ProductionConfig(Config):
     """Production configuration"""
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:///elara_prod.db'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'postgresql://elara_user:elara_password@elara-db.cluster-xyz.us-east-1.rds.amazonaws.com:5432/elara_db'
     
     # Production-specific settings
     SESSION_COOKIE_SECURE = False  # Set to True if using HTTPS

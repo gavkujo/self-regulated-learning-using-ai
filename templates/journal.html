@@ -46,7 +46,7 @@
         <div class="journal-entries">
             <h3>Previous Entries</h3>
             {% if forethought_entries %}
-                {% for entry in forethought_entries|reverse %}
+                {% for entry in forethought_entries %}
                 <div class="journal-entry">
                     <div class="journal-entry-header">
                         <span class="journal-entry-date">{{ entry.timestamp }}</span>
@@ -105,7 +105,7 @@
         <div class="journal-entries">
             <h3>Previous Entries</h3>
             {% if performance_entries %}
-                {% for entry in performance_entries|reverse %}
+                {% for entry in performance_entries %}
                 <div class="journal-entry">
                     <div class="journal-entry-header">
                         <span class="journal-entry-date">{{ entry.timestamp }}</span>
@@ -164,7 +164,7 @@
         <div class="journal-entries">
             <h3>Previous Entries</h3>
             {% if reflection_entries %}
-                {% for entry in reflection_entries|reverse %}
+                {% for entry in reflection_entries %}
                 <div class="journal-entry">
                     <div class="journal-entry-header">
                         <span class="journal-entry-date">{{ entry.timestamp }}</span>

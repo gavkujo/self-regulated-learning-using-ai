@@ -375,6 +375,7 @@ def get_learning_progress():
     except Exception as e:
         logger.error(f"Error getting learning progress: {str(e)}")
         return jsonify({'success': False, 'message': 'Error getting progress'})
+@api_bp.route('/chat/send', methods=['POST'])
 @login_required
 def chat_send():
     """Send a chat message"""

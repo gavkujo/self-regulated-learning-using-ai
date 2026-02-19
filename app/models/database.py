@@ -1,4 +1,5 @@
 from datetime import datetime
+import pytz
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 import json
@@ -127,6 +128,14 @@ class JournalEntry(db.Model):
     
     def to_dict(self):
         """Convert to dictionary"""
+        # Convert to Singapore timezone
+        singapore_tz = pytz.timezone('Asia/Singapore')
+        if self.created_at:
+            sg_time = self.created_at.replace(tzinfo=pytz.UTC).astimezone(singapore_tz)
+            timestamp = sg_time.strftime("%Y-%m-%d %H:%M")
+        else:
+            timestamp = None
+            
         return {
             'id': self.id,
             'text': self.text,
@@ -135,7 +144,7 @@ class JournalEntry(db.Model):
             'teacher_comment': self.teacher_comment,
             'teacher_username': self.teacher.username if self.teacher else None,
             'commented_at': self.commented_at.strftime("%Y-%m-%d %H:%M") if self.commented_at else None,
-            'timestamp': self.created_at.strftime("%Y-%m-%d %H:%M") if self.created_at else None
+            'timestamp': timestamp
         }
 
 class QuizAttempt(db.Model):
