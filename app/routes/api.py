@@ -226,12 +226,15 @@ def mark_topic_completed():
         # Update overall progress
         course_content = course.get_content()
         total_topics = len(course_content.get('topics', []))
-        completed_topics = LearningProgress.query.filter_by(
-            enrollment_id=enrollment.id,
-            completed=True
-        ).count()
-        
-        enrollment.progress = (completed_topics / total_topics * 100) if total_topics > 0 else 0
+        if total_topics > 0:
+            completed_topics_count = LearningProgress.query.filter_by(
+                enrollment_id=enrollment.id,
+                completed=True
+            ).filter(LearningProgress.topic_id.isnot(None)).count()
+            
+            enrollment.progress = (completed_topics_count / total_topics * 100)
+        else:
+            enrollment.progress = 0
         
         db.session.commit()
         
@@ -333,11 +336,11 @@ def get_learning_progress():
         if not enrollment:
             return jsonify({'success': False, 'message': 'Not enrolled in course'})
         
-        # Get completed topics
+        # Get completed topics (only topic-level, not page-level)
         completed_topics = LearningProgress.query.filter_by(
             enrollment_id=enrollment.id,
             completed=True
-        ).all()
+        ).filter(LearningProgress.topic_id.isnot(None)).filter(LearningProgress.page_id.is_(None)).all()
         
         completed_topic_ids = [p.topic_id for p in completed_topics if p.topic_id]
         

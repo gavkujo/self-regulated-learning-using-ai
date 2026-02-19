@@ -291,12 +291,23 @@
                         const successMessage = document.createElement('div');
                         successMessage.className = 'alert alert-success';
                         successMessage.textContent = 'Topic completed successfully! Progress updated.';
+                        successMessage.style.cssText = 'padding: 12px; margin: 16px 0; background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 6px; color: #155724;';
                         document.querySelector('.content-body').prepend(successMessage);
                         
-                        // Redirect after a short delay to show the updated progress
+                        // Remove success message after 3 seconds
                         setTimeout(() => {
-                            window.location.href = `/course/${courseId}`;
-                        }, 1500);
+                            if (successMessage.parentNode) {
+                                successMessage.remove();
+                            }
+                        }, 3000);
+                        
+                        // Update the button to show completion
+                        const completeBtn = document.getElementById('complete-topic');
+                        if (completeBtn) {
+                            completeBtn.textContent = '✓ Topic Completed';
+                            completeBtn.className = 'btn btn-success';
+                            completeBtn.disabled = true;
+                        }
                     } else {
                         alert('Failed to mark topic as completed: ' + data.message);
                     }

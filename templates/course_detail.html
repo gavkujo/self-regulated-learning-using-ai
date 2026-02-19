@@ -28,14 +28,16 @@
                 
                 <h3>Topics</h3>
                 <ul class="topic-list">
-                    {% if course.topics %}
+                    {% if course.get('topics') %}
                         {% for topic in course.topics %}
-                        <li>{{ topic.title if topic.title else topic.name if topic.name else 'Chapter ' + loop.index|string }}</li>
+                        <li>{{ topic.title if topic.title else topic.get('name', 'Chapter ' + loop.index|string) }}</li>
+                        {% endfor %}
+                    {% elif course.get('chapters') %}
+                        {% for chapter in course.chapters %}
+                        <li>{{ chapter.title if chapter.title else chapter.get('name', 'Chapter ' + loop.index|string) }}</li>
                         {% endfor %}
                     {% else %}
-                        {% for chapter in course.chapters %}
-                        <li>{{ chapter.title if chapter.title else chapter.name if chapter.name else 'Chapter ' + loop.index|string }}</li>
-                        {% endfor %}
+                        <li>No topics available</li>
                     {% endif %}
                 </ul>
             </div>

@@ -49,19 +49,30 @@ def courses():
 @login_required
 def course_detail(course_id):
     """Course detail page"""
+    user_id = session['user_id']
     course = CourseService.get_by_course_id(course_id)
     
     if not course:
         flash('Course not found', 'danger')
         return redirect(url_for('courses.courses'))
     
+    # Get enrollment status
+    enrollment = CourseService.get_enrollment(user_id, course_id)
+    is_enrolled = enrollment is not None
+    
+    # Get course content
+    course_content = course.get_content()
+    
     course_data = {
         'name': course.title,
         'syllabus': course.description,
-        'professor': course.instructor
+        'professor': course.instructor,
+        'topics': course_content.get('topics', []),
+        'chapters': course_content.get('chapters', [])
     }
     
     return render_template('course_detail.html',
                           course=course_data,
                           course_id=course_id,
-                          course_data={})
+                          is_enrolled=is_enrolled,
+                          course_data={'progress': enrollment.progress if enrollment else 0})
