@@ -13,8 +13,8 @@
         <p class="progress-text">{{ course_data.progress|default(0)|round }}% Complete</p>
     </div>
     <div class="course-actions">
-        <a href="{{ url_for('learn', course_id=course_id) }}" class="btn btn-primary">Continue Learning</a>
-        <a href="{{ url_for('journal', course_id=course_id) }}" class="btn btn-outline">Journal</a>
+        <a href="{{ url_for('learning.learn', course_id=course_id) }}" class="btn btn-primary">Continue Learning</a>
+        <a href="{{ url_for('learning.journal', course_id=course_id) }}" class="btn btn-outline">Journal</a>
     </div>
 </div>
 
@@ -45,7 +45,7 @@
                 </div>
                 <h3>Learning Materials</h3>
                 <p>Access course content, readings, and interactive materials.</p>
-                <a href="{{ url_for('learn', course_id=course_id) }}" class="btn btn-primary btn-block">Start Learning</a>
+                <a href="{{ url_for('learning.learn', course_id=course_id) }}" class="btn btn-primary btn-block">Start Learning</a>
             </div>
             
             <div class="tool-card">
@@ -54,7 +54,7 @@
                 </div>
                 <h3>Quizzes</h3>
                 <p>Test your knowledge with quizzes on course topics.</p>
-                <a href="{{ url_for('quiz', course_id=course_id) }}" class="btn btn-primary btn-block">Take Quiz</a>
+                <a href="{{ url_for('learning.quiz', course_id=course_id) }}" class="btn btn-primary btn-block">Take Quiz</a>
             </div>
             
             <div class="tool-card">
@@ -63,7 +63,7 @@
                 </div>
                 <h3>Journal</h3>
                 <p>Reflect on your learning process and set goals.</p>
-                <a href="{{ url_for('journal', course_id=course_id) }}" class="btn btn-primary btn-block">Open Journal</a>
+                <a href="{{ url_for('learning.journal', course_id=course_id) }}" class="btn btn-primary btn-block">Open Journal</a>
             </div>
             
             <div class="tool-card">
@@ -72,7 +72,7 @@
                 </div>
                 <h3>Academic Support</h3>
                 <p>Get help with course concepts and questions.</p>
-                <a href="{{ url_for('chat', chat_type='academic', course_id=course_id) }}" class="btn btn-primary btn-block">Ask Questions</a>
+                <a href="{{ url_for('learning.chat', chat_type='academic', course_id=course_id) }}" class="btn btn-primary btn-block">Ask Questions</a>
             </div>
             
             <div class="tool-card">
@@ -81,7 +81,7 @@
                 </div>
                 <h3>SRL Coach</h3>
                 <p>Get guidance on self-regulated learning strategies.</p>
-                <a href="{{ url_for('chat', chat_type='srl', course_id=course_id) }}" class="btn btn-primary btn-block">Talk to Coach</a>
+                <a href="{{ url_for('learning.chat', chat_type='srl', course_id=course_id) }}" class="btn btn-primary btn-block">Talk to Coach</a>
             </div>
             
             <div class="tool-card">
@@ -90,7 +90,7 @@
                 </div>
                 <h3>SWOT Analysis</h3>
                 <p>View your strengths, weaknesses, opportunities, and threats.</p>
-                <a href="{{ url_for('swot', course_id=course_id) }}" class="btn btn-primary btn-block">View SWOT</a>
+                <a href="{{ url_for('learning.swot', course_id=course_id) }}" class="btn btn-primary btn-block">View SWOT</a>
             </div>
         </div>
     </div>

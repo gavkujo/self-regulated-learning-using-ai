@@ -159,8 +159,8 @@
 </div>
 
 <div class="swot-actions">
-    <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-outline">Back to Course</a>
-    <a href="{{ url_for('chat', chat_type='srl', course_id=course.id) }}" class="btn btn-primary">Discuss with SRL Coach</a>
+    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-outline">Back to Course</a>
+    <a href="{{ url_for('learning.chat', chat_type='srl', course_id=course.id) }}" class="btn btn-primary">Discuss with SRL Coach</a>
 </div>
 {% endblock %}
 

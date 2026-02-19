@@ -5,7 +5,7 @@
 {% block content %}
 <div class="dashboard-header">
     <h1 class="dashboard-title">Welcome, {{ username }}</h1>
-    <a href="{{ url_for('courses') }}" class="btn btn-primary">Browse Courses</a>
+    <a href="{{ url_for('courses.courses') }}" class="btn btn-primary">Browse Courses</a>
 </div>
 
 <div class="dashboard-stats">
@@ -40,7 +40,7 @@
     <div class="dashboard-section">
         <div class="section-header">
             <h2>My Courses</h2>
-            <a href="{{ url_for('courses') }}" class="btn btn-outline">View All</a>
+            <a href="{{ url_for('courses.courses') }}" class="btn btn-outline">View All</a>
         </div>
         
         {% if courses %}
@@ -56,7 +56,7 @@
                     <p class="progress-text">{{ course.progress|round }}% Complete</p>
                 </div>
                 <div class="card-footer">
-                    <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-primary btn-block">Continue Learning</a>
+                    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-primary btn-block">Continue Learning</a>
                 </div>
             </div>
             {% endfor %}
@@ -66,7 +66,7 @@
             <i class="fas fa-book-open"></i>
             <h3>No courses yet</h3>
             <p>You haven't enrolled in any courses yet.</p>
-            <a href="{{ url_for('courses') }}" class="btn btn-primary">Browse Courses</a>
+            <a href="{{ url_for('courses.courses') }}" class="btn btn-primary">Browse Courses</a>
         </div>
         {% endif %}
     </div>
@@ -74,7 +74,7 @@
     <div class="dashboard-section">
         <div class="section-header">
             <h2>Recent Activity</h2>
-            <a href="{{ url_for('analytics') }}" class="btn btn-primary analytics-btn">
+            <a href="{{ url_for('main.analytics') }}" class="btn btn-primary analytics-btn">
                 <i class="fas fa-chart-bar"></i> View Analytics
             </a>
         </div>

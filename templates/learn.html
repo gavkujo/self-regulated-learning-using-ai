@@ -16,7 +16,7 @@
         <div class="module-list">
             {% for topic in course.topics %}
             <div class="module-item {% if topic.id == topic_id %}active{% endif %} {% if topic.id in progress.completed_topics %}completed{% endif %}">
-                <a href="{{ url_for('learn', course_id=course_id, topic_id=topic.id) }}" class="module-link">
+                <a href="{{ url_for('learning.learn', course_id=course_id, topic_id=topic.id) }}" class="module-link">
                     <div class="module-status">
                         {% if topic.id in progress.completed_topics %}
                         <i class="fas fa-check-circle"></i>
@@ -34,7 +34,7 @@
         </div>
         
         <div class="sidebar-actions">
-            <a href="{{ url_for('course_detail', course_id=course_id) }}" class="btn btn-outline btn-block">Back to Course</a>
+            <a href="{{ url_for('courses.course_detail', course_id=course_id) }}" class="btn btn-outline btn-block">Back to Course</a>
         </div>
     </div>
     
@@ -43,7 +43,7 @@
             <h1>{{ course.title }}</h1>
             
             <div class="content-nav">
-                <a href="{{ url_for('course_detail', course_id=course_id) }}" class="btn btn-outline">
+                <a href="{{ url_for('courses.course_detail', course_id=course_id) }}" class="btn btn-outline">
                     <i class="fas fa-chevron-left"></i> Back to Course
                 </a>
             </div>
@@ -67,13 +67,13 @@
                                 <span class="page-counter">Page {{ page_idx + 1 }} of {{ current_topic.pages|length }}</span>
                                 <div class="page-buttons">
                                     {% if page_idx > 0 %}
-                                    <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx-1) }}" class="btn btn-outline btn-sm">
+                                    <a href="{{ url_for('learning.learn', course_id=course_id, topic_id=current_topic.id, page=page_idx-1) }}" class="btn btn-outline btn-sm">
                                         <i class="fas fa-chevron-left"></i> Previous
                                     </a>
                                     {% endif %}
                                     
                                     {% if page_idx < current_topic.pages|length - 1 %}
-                                    <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx+1) }}" class="btn btn-primary btn-sm">
+                                    <a href="{{ url_for('learning.learn', course_id=course_id, topic_id=current_topic.id, page=page_idx+1) }}" class="btn btn-primary btn-sm">
                                         Next <i class="fas fa-chevron-right"></i>
                                     </a>
                                     {% endif %}
@@ -102,13 +102,13 @@
                         <div class="page-navigation bottom">
                             <div class="page-buttons">
                                 {% if page_idx > 0 %}
-                                <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx-1) }}" class="btn btn-outline">
+                                <a href="{{ url_for('learning.learn', course_id=course_id, topic_id=current_topic.id, page=page_idx-1) }}" class="btn btn-outline">
                                     <i class="fas fa-chevron-left"></i> Previous
                                 </a>
                                 {% endif %}
                                 
                                 {% if page_idx < current_topic.pages|length - 1 %}
-                                <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx+1) }}" class="btn btn-primary">
+                                <a href="{{ url_for('learning.learn', course_id=course_id, topic_id=current_topic.id, page=page_idx+1) }}" class="btn btn-primary">
                                     Next <i class="fas fa-chevron-right"></i>
                                 </a>
                                 {% else %}
@@ -123,7 +123,7 @@
                             <div class="module-quiz">
                                 <h2>Topic Quiz</h2>
                                 <p>Test your knowledge on {{ current_topic.title }}</p>
-                                <a href="{{ url_for('quiz', course_id=course_id) }}" class="btn btn-primary">Take Quiz</a>
+                                <a href="{{ url_for('learning.quiz', course_id=course_id) }}" class="btn btn-primary">Take Quiz</a>
                             </div>
                         {% endif %}
                     {% else %}
@@ -140,7 +140,7 @@
                             <h3>{{ topic.title }}</h3>
                             <p>Pages: {{ topic.pages|length }}</p>
                             {% if topic.quiz %}
-                            <p><a href="{{ url_for('quiz', course_id=course_id) }}" class="btn btn-primary btn-sm">Take Quiz</a></p>
+                            <p><a href="{{ url_for('learning.quiz', course_id=course_id) }}" class="btn btn-primary btn-sm">Take Quiz</a></p>
                             {% endif %}
                         </li>
                     {% endfor %}
@@ -151,7 +151,7 @@
         
         <div class="content-footer">
             <div class="content-nav">
-                <a href="{{ url_for('course_detail', course_id=course_id) }}" class="btn btn-outline">
+                <a href="{{ url_for('courses.course_detail', course_id=course_id) }}" class="btn btn-outline">
                     <i class="fas fa-chevron-left"></i> Back to Course
                 </a>
             </div>
@@ -164,7 +164,7 @@
         </div>
         
         <div class="tools-list">
-            <a href="{{ url_for('journal', course_id=course_id) }}" class="tool-item">
+            <a href="{{ url_for('learning.journal', course_id=course_id) }}" class="tool-item">
                 <div class="tool-icon">
                     <i class="fas fa-pen-alt"></i>
                 </div>
@@ -174,7 +174,7 @@
                 </div>
             </a>
             
-            <a href="{{ url_for('chat', chat_type='academic', course_id=course_id) }}" class="tool-item">
+            <a href="{{ url_for('learning.chat', chat_type='academic', course_id=course_id) }}" class="tool-item">
                 <div class="tool-icon">
                     <i class="fas fa-comments"></i>
                 </div>
@@ -184,7 +184,7 @@
                 </div>
             </a>
             
-            <a href="{{ url_for('chat', chat_type='srl', course_id=course_id) }}" class="tool-item">
+            <a href="{{ url_for('learning.chat', chat_type='srl', course_id=course_id) }}" class="tool-item">
                 <div class="tool-icon">
                     <i class="fas fa-brain"></i>
                 </div>
@@ -194,7 +194,7 @@
                 </div>
             </a>
             
-            <a href="{{ url_for('swot', course_id=course_id) }}" class="tool-item">
+            <a href="{{ url_for('learning.swot', course_id=course_id) }}" class="tool-item">
                 <div class="tool-icon">
                     <i class="fas fa-chart-pie"></i>
                 </div>

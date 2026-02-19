@@ -24,7 +24,7 @@
             </div>
             <div class="card-footer">
                 <div class="course-actions">
-                    <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-primary">Continue</a>
+                    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-primary">Continue</a>
                     <button class="btn btn-outline unregister-course-btn" data-course-id="{{ course.id }}">Unregister</button>
                 </div>
             </div>
