@@ -188,6 +188,7 @@ def analytics():
         
         # Journal ratings
         goal_scores = [j.rating for j in journal_entries if j.journal_type == 'forethought' and j.rating is not None]
+        performance_scores = [j.rating for j in journal_entries if j.journal_type == 'performance' and j.rating is not None]
         reflection_scores = [j.rating for j in journal_entries if j.journal_type == 'reflection' and j.rating is not None]
         
         return render_template('analytics.html', analytics={
@@ -203,6 +204,7 @@ def analytics():
                 },
                 'overall_engagement': min(engagement_score, 100),
                 'goal_specificity_score': sum(goal_scores) / len(goal_scores) if goal_scores else 0,
+                'performance_score': sum(performance_scores) / len(performance_scores) if performance_scores else 0,
                 'reflection_depth_score': sum(reflection_scores) / len(reflection_scores) if reflection_scores else 0
             },
             'quiz': {
@@ -237,6 +239,7 @@ def analytics():
                 'topic_stats': {'completed': 0, 'in_progress': 0, 'not_started': 20},
                 'overall_engagement': 0,
                 'goal_specificity_score': 0,
+                'performance_score': 0,
                 'reflection_depth_score': 0
             },
             'quiz': {'percentage': 0, 'correct_answers': 0},

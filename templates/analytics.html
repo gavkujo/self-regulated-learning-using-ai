@@ -188,7 +188,7 @@
                     </div>
                     <div class="journal-stat-item">
                         <h3>Performance</h3>
-                        <p>-</p>
+                        <p>{{ analytics.engagement.performance_score|default(0)|round(1) }}/10</p>
                     </div>
                     <div class="journal-stat-item">
                         <h3>Reflection</h3>
@@ -759,10 +759,10 @@
         // Update with actual journal data if available
         {% if analytics.engagement.journal_entries > 0 %}
         const journalData = {
-            labels: ['Forethought', 'Reflection'],
+            labels: ['Forethought', 'Performance', 'Reflection'],
             datasets: [{
                 label: 'Journal Ratings',
-                data: [{{ analytics.engagement.goal_specificity_score|default(0) }}, {{ analytics.engagement.reflection_depth_score|default(0) }}],
+                data: [{{ analytics.engagement.goal_specificity_score|default(0) }}, {{ analytics.engagement.performance_score|default(0) }}, {{ analytics.engagement.reflection_depth_score|default(0) }}],
                 borderColor: '#4e73df',
                 backgroundColor: 'rgba(78, 115, 223, 0.1)',
                 borderWidth: 2,

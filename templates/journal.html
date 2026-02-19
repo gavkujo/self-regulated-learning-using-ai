@@ -292,6 +292,62 @@
         border-bottom: 2px solid var(--primary-color);
     }
     
+    .journal-entry {
+        background-color: var(--background-color);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .journal-entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--background-dark);
+    }
+    
+    .journal-entry-date {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        font-weight: 500;
+    }
+    
+    .journal-entry-rating {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .journal-entry-text {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 15px;
+        color: var(--text-color);
+    }
+    
+    .journal-entry-suggestion {
+        background-color: rgba(var(--primary-color-rgb), 0.1);
+        border-left: 3px solid var(--primary-color);
+        padding: 12px 15px;
+        border-radius: 5px;
+        font-size: 0.95rem;
+        color: var(--secondary-color);
+        font-style: italic;
+    }
+    
+    .journal-entry-suggestion:before {
+        content: "💡 AI Suggestion: ";
+        font-weight: 600;
+        font-style: normal;
+    }
+    
     .empty-state {
         background-color: var(--background-light);
         border-radius: 10px;
@@ -353,6 +409,24 @@
         // Journal tabs functionality
         const journalTabs = document.querySelectorAll('.journal-tab');
         const journalContents = document.querySelectorAll('.journal-content');
+        
+        // Restore active tab from localStorage
+        const savedTab = localStorage.getItem('activeJournalTab');
+        if (savedTab) {
+            // Remove active from all tabs
+            journalTabs.forEach(t => t.classList.remove('active'));
+            journalContents.forEach(content => content.style.display = 'none');
+            
+            // Activate saved tab
+            const savedTabElement = document.querySelector(`[data-tab="${savedTab}"]`);
+            if (savedTabElement) {
+                savedTabElement.classList.add('active');
+                document.getElementById(savedTab).style.display = 'block';
+            }
+            
+            // Clear saved tab
+            localStorage.removeItem('activeJournalTab');
+        }
         
         journalTabs.forEach(tab => {
             tab.addEventListener('click', function() {
@@ -433,6 +507,9 @@
                         
                         // Show success message
                         alert('Journal entry saved successfully!');
+                        
+                        // Store current tab before reload
+                        localStorage.setItem('activeJournalTab', journalType);
                         
                         // Reload page to show new entry
                         window.location.reload();
