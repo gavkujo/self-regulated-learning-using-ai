@@ -240,7 +240,7 @@ async function addComment(entryId) {
 }
 
 .stat-box {
-    background: white;
+    background: var(--background-color);
     padding: 25px;
     border-radius: 10px;
     text-align: center;
@@ -249,7 +249,7 @@ async function addComment(entryId) {
 
 .stat-box i {
     font-size: 2.5rem;
-    color: #2196F3;
+    color: var(--primary-color);
     margin-bottom: 10px;
 }
 
@@ -265,7 +265,7 @@ async function addComment(entryId) {
 }
 
 .journal-section, .quiz-section {
-    background: white;
+    background: var(--background-color);
     padding: 30px;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -275,7 +275,7 @@ async function addComment(entryId) {
     display: flex;
     gap: 10px;
     margin: 20px 0;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--background-dark);
 }
 
 .tab-btn {
@@ -284,14 +284,14 @@ async function addComment(entryId) {
     border: none;
     cursor: pointer;
     font-weight: 600;
-    color: #666;
+    color: var(--text-light);
     border-bottom: 3px solid transparent;
     transition: all 0.3s;
 }
 
 .tab-btn.active {
-    color: #2196F3;
-    border-bottom-color: #2196F3;
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
 }
 
 .tab-content {
@@ -303,11 +303,11 @@ async function addComment(entryId) {
 }
 
 .journal-card {
-    background: #f9f9f9;
+    background: var(--background-light);
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 15px;
-    border-left: 4px solid #2196F3;
+    border-left: 4px solid var(--primary-color);
 }
 
 .journal-header {
@@ -317,13 +317,13 @@ async function addComment(entryId) {
 }
 
 .journal-date {
-    color: #666;
+    color: var(--text-light);
     font-size: 0.9rem;
 }
 
 .rating-badge {
-    background: #E3F2FD;
-    color: #1976D2;
+    background: var(--primary-light);
+    color: var(--secondary-color);
     padding: 4px 12px;
     border-radius: 12px;
     font-size: 0.85rem;
@@ -336,7 +336,7 @@ async function addComment(entryId) {
 }
 
 .ai-suggestion {
-    background: #FFF3E0;
+    background: #fff3e0;
     padding: 12px;
     border-radius: 6px;
     margin-bottom: 15px;
@@ -344,7 +344,7 @@ async function addComment(entryId) {
 }
 
 .teacher-comment {
-    background: #E8F5E9;
+    background: #e8f5e9;
     padding: 15px;
     border-radius: 6px;
     margin-top: 15px;
@@ -355,7 +355,7 @@ async function addComment(entryId) {
     align-items: center;
     gap: 10px;
     margin-bottom: 10px;
-    color: #2E7D32;
+    color: var(--success-color);
     font-size: 0.9rem;
 }
 

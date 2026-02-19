@@ -9,6 +9,36 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Accessible account dropdown
+    const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
+    const closeAllDropdowns = () => {
+        dropdownToggles.forEach(toggle => {
+            const parent = toggle.closest('.dropdown');
+            if (parent) {
+                parent.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    };
+    dropdownToggles.forEach(toggle => {
+        const parent = toggle.closest('.dropdown');
+        toggle.addEventListener('click', event => {
+            event.stopPropagation();
+            const isOpen = parent.classList.contains('open');
+            closeAllDropdowns();
+            if (!isOpen) {
+                parent.classList.add('open');
+                toggle.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+    document.addEventListener('click', () => closeAllDropdowns());
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            closeAllDropdowns();
+        }
+    });
+
     // Journal tabs
     const journalTabs = document.querySelectorAll('.journal-tab');
     const journalContents = document.querySelectorAll('.journal-content');
@@ -353,24 +383,32 @@ function sendChatMessage(courseId, chatType, message) {
     });
 }
 
+// Escape message text for safe rendering
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text == null ? '' : String(text);
+    return div.innerHTML;
+}
+
+function formatMessage(text) {
+    const escaped = escapeHtml(text);
+    const withBreaks = escaped
+        .replace(/\n{2,}/g, '</p><p>')
+        .replace(/\n/g, '<br>');
+    return `<p>${withBreaks}</p>`;
+}
+
 // Add message to chat
 function addMessage(role, text) {
     const chatMessages = document.getElementById('chat-messages');
+    if (!chatMessages) return;
+
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${role}`;
     
-    // Create content div with proper formatting
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
-    
-    // Format numbered lists (1. 2. 3. etc)
-    let formattedText = text.replace(/(\d+\.\s)/g, '<br>$1');
-    // Add paragraph breaks for readability
-    formattedText = formattedText.replace(/\n\n+/g, '</p><p>');
-    // Wrap in paragraph tags
-    formattedText = `<p>${formattedText}</p>`;
-    
-    contentDiv.innerHTML = formattedText;
+    contentDiv.innerHTML = formatMessage(text);
     messageDiv.appendChild(contentDiv);
     
     const timeDiv = document.createElement('div');
@@ -380,6 +418,7 @@ function addMessage(role, text) {
     
     messageDiv.appendChild(timeDiv);
     chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 // Load topic content

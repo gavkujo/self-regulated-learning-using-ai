@@ -78,7 +78,8 @@
         <div class="chat-input">
             <form id="chat-form" data-course-id="{{ course.id }}" data-chat-type="{{ chat_type }}">
                 <div class="input-group">
-                    <textarea id="user-input" class="form-control" placeholder="Type your message here..." rows="2"></textarea>
+                    <label for="chat-input" class="sr-only">Chat message</label>
+                    <textarea id="chat-input" class="form-control" placeholder="Type your message here..." rows="2"></textarea>
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-paper-plane"></i>
                     </button>
@@ -425,7 +426,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const chatMessages = document.getElementById('chat-messages');
         const chatForm = document.getElementById('chat-form');
-        const userInput = document.getElementById('user-input');
+        const chatInput = document.getElementById('chat-input');
         const examplePrompts = document.querySelectorAll('.example-prompts li');
         
         // Scroll to bottom of chat
@@ -442,25 +443,8 @@
         // Also scroll to bottom when window is resized
         window.addEventListener('resize', scrollToBottom);
         
-        // Handle form submission
-        chatForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const message = userInput.value.trim();
-            if (!message) return;
-            
-            // Add user message to chat
-            addMessage(message, 'user');
-            
-            // Clear input
-            userInput.value = '';
-            
-            // Send message to server (this would be implemented with AJAX)
-            sendMessage(message);
-        });
-        
         // Handle keyboard shortcuts
-        userInput.addEventListener('keydown', function(e) {
+        chatInput.addEventListener('keydown', function(e) {
             // Submit on Enter (but not with Shift+Enter which should create a new line)
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -471,8 +455,8 @@
         // Example prompts click handler
         examplePrompts.forEach(prompt => {
             prompt.addEventListener('click', function() {
-                userInput.value = this.textContent;
-                userInput.focus();
+                chatInput.value = this.textContent;
+                chatInput.focus();
             });
         });
         
@@ -484,84 +468,10 @@
             }
             
             // Focus on the input
-            userInput.focus();
+            chatInput.focus();
         });
         
-        // Add message to chat
-        function addMessage(content, sender) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${sender}-message`;
-            
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'message-content';
-            
-            // Format numbered lists (1. 2. 3. etc)
-            let formattedContent = content.replace(/(\d+\.\s)/g, '<br>$1');
-            // Add paragraph breaks for readability
-            formattedContent = formattedContent.replace(/\n\n+/g, '</p><p>');
-            // Wrap in paragraph tags
-            formattedContent = `<p>${formattedContent}</p>`;
-            
-            contentDiv.innerHTML = formattedContent;
-            
-            const timeDiv = document.createElement('div');
-            timeDiv.className = 'message-time';
-            const now = new Date();
-            timeDiv.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            
-            messageDiv.appendChild(contentDiv);
-            messageDiv.appendChild(timeDiv);
-            
-            chatMessages.appendChild(messageDiv);
-            scrollToBottom();
-        }
-        
         // Send message to server
-        function sendMessage(message) {
-            const courseId = chatForm.getAttribute('data-course-id');
-            const chatType = chatForm.getAttribute('data-chat-type');
-            
-            // Show loading indicator
-            const loadingMessage = document.createElement('div');
-            loadingMessage.className = 'message assistant-message loading';
-            loadingMessage.innerHTML = '<div class="message-content"><p>Thinking<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></p></div>';
-            chatMessages.appendChild(loadingMessage);
-            scrollToBottom();
-            
-            // Make API call to send message
-            fetch('/api/chat/send', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    message: message,
-                    course_id: courseId,
-                    chat_type: chatType
-                }),
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Remove loading indicator
-                chatMessages.removeChild(loadingMessage);
-                
-                if (data.success) {
-                    // Add assistant response to chat
-                    addMessage(data.response, 'assistant');
-                } else {
-                    // Show error message
-                    addMessage("Sorry, I couldn't process your request. Please try again.", 'assistant');
-                }
-            })
-            .catch(error => {
-                // Remove loading indicator
-                chatMessages.removeChild(loadingMessage);
-                
-                // Show error message
-                console.error('Error:', error);
-                addMessage("Sorry, an error occurred. Please try again.", 'assistant');
-            });
-        }
     });
 </script>
 {% endblock %}

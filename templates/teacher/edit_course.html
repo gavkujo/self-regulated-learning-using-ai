@@ -281,7 +281,7 @@ renderTopicsList();
 }
 
 .sidebar {
-    background: white;
+    background: var(--background-color);
     border-radius: 10px;
     padding: 20px;
     overflow-y: auto;
@@ -312,12 +312,12 @@ renderTopicsList();
 }
 
 .topic-item:hover {
-    background: #f5f5f5;
+    background: var(--background-light);
 }
 
 .topic-item.active {
-    background: #E3F2FD;
-    border-left: 3px solid #2196F3;
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary-color);
 }
 
 .topic-info {
@@ -336,11 +336,11 @@ renderTopicsList();
 }
 
 .btn-icon:hover {
-    color: #f44336;
+    color: var(--danger-color);
 }
 
 .content-editor {
-    background: white;
+    background: var(--background-color);
     border-radius: 10px;
     padding: 30px;
     overflow-y: auto;
@@ -350,7 +350,7 @@ renderTopicsList();
 .welcome-message {
     text-align: center;
     padding: 100px 20px;
-    color: #999;
+    color: var(--text-light);
 }
 
 .welcome-message i {

@@ -40,10 +40,10 @@
                     </div>
                     <div class="stat">
                         {% if course.is_published %}
-                        <i class="fas fa-check-circle" style="color: #4CAF50;"></i>
+                        <i class="fas fa-check-circle status-icon published" aria-hidden="true"></i>
                         <span>Published</span>
                         {% else %}
-                        <i class="fas fa-clock" style="color: #FF9800;"></i>
+                        <i class="fas fa-clock status-icon draft" aria-hidden="true"></i>
                         <span>Draft</span>
                         {% endif %}
                     </div>
@@ -95,7 +95,7 @@
 }
 
 .subtitle {
-    color: #666;
+    color: var(--text-light);
     font-size: 1.1rem;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .course-card {
-    background: white;
+    background: var(--background-color);
     border-radius: 12px;
     padding: 25px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -159,30 +159,42 @@
     gap: 20px;
     margin-bottom: 20px;
     padding: 15px 0;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
+    border-top: 1px solid var(--background-dark);
+    border-bottom: 1px solid var(--background-dark);
 }
 
 .stat {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.9rem;
+    color: var(--text-light);
     color: #555;
 }
 
-.stat i {
+    color: var(--primary-color);
     color: #2196F3;
 }
 
-.course-actions {
+    background: var(--primary-color);
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
 }
-
-.btn-sm {
+    background: var(--secondary-light);
+    color: var(--background-color);
     padding: 8px 16px;
+
+.status-icon {
+    color: var(--text-light);
+}
+
+.status-icon.published {
+    color: var(--success-color);
+}
+
+.status-icon.draft {
+    color: var(--warning-color);
+}
     font-size: 0.9rem;
 }
 
