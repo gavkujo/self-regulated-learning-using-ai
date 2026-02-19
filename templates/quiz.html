@@ -694,16 +694,27 @@
                 
                 questions.forEach((question, index) => {
                     const selectedOption = question.querySelector('input[name="q' + (index + 1) + '"]:checked');
+                    const textArea = question.querySelector('textarea[name="q' + (index + 1) + '"]');
+                    
                     if (selectedOption) {
                         answers.push(parseInt(selectedOption.value));
+                    } else if (textArea && textArea.value.trim()) {
+                        answers.push(textArea.value.trim());
                     } else {
                         answers.push(null);
                     }
                 });
                 
                 // Check if all questions are answered
-                if (answers.includes(null)) {
-                    alert('Please answer all questions before submitting.');
+                const unansweredQuestions = [];
+                answers.forEach((answer, index) => {
+                    if (answer === null) {
+                        unansweredQuestions.push(index + 1);
+                    }
+                });
+                
+                if (unansweredQuestions.length > 0) {
+                    alert(`Please answer question(s) ${unansweredQuestions.join(', ')} before submitting.`);
                     return;
                 }
                 
@@ -799,6 +810,8 @@
                         // Add insights for each question
                         userAnswers.forEach((answer, index) => {
                             const isCorrect = data.correct_answers && data.correct_answers.includes(index);
+                            const userAnswerText = typeof answer.selectedOption === 'number' ? 
+                                answer.options[answer.selectedOption - 1] : answer.selectedOption;
                             
                             resultsHTML += `
                                 <div class="insight-item ${isCorrect ? 'correct' : 'incorrect'}">
@@ -807,7 +820,7 @@
                                         <strong>Question ${index + 1}:</strong> ${answer.question}
                                     </div>
                                     <div class="insight-answer">
-                                        <strong>Your answer:</strong> ${answer.options[answer.selectedOption - 1]}
+                                        <strong>Your answer:</strong> ${userAnswerText}
                                     </div>
                                     ${!isCorrect ? `
                                     <div class="insight-feedback">

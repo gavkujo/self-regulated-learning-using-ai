@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, session
+from flask import Blueprint, render_template, session, redirect, url_for
 from app.routes.auth import login_required
 from app.services.course_service import CourseService
 from app.models.database import QuizAttempt, JournalEntry

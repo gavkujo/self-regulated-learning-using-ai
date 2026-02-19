@@ -176,26 +176,40 @@
 }
 
     background: var(--primary-color);
+.course-actions {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
 }
-    background: var(--secondary-light);
-    color: var(--background-color);
-    padding: 8px 16px;
 
-.status-icon {
-    color: var(--text-light);
+.course-actions .btn {
+    font-size: 0.95rem !important;
+    padding: 10px 16px !important;
+    min-height: 38px;
 }
 
-.status-icon.published {
-    color: var(--success-color);
+.course-actions .btn i {
+    font-size: 1rem !important;
 }
 
-.status-icon.draft {
-    color: var(--warning-color);
+.dashboard-header .btn {
+    font-size: 1.1rem !important;
+    padding: 12px 24px !important;
+    min-height: 44px;
 }
-    font-size: 0.9rem;
+
+.dashboard-header .btn i {
+    font-size: 1.1rem !important;
+}
+
+.empty-state .btn {
+    font-size: 1.1rem !important;
+    padding: 12px 24px !important;
+    min-height: 44px;
+}
+
+.empty-state .btn i {
+    font-size: 1.1rem !important;
 }
 
 .empty-state {

@@ -28,9 +28,15 @@
                 
                 <h3>Topics</h3>
                 <ul class="topic-list">
-                    {% for topic in course.topics %}
-                    <li>{{ topic }}</li>
-                    {% endfor %}
+                    {% if course.topics %}
+                        {% for topic in course.topics %}
+                        <li>{{ topic.title if topic.title else topic.name if topic.name else 'Chapter ' + loop.index|string }}</li>
+                        {% endfor %}
+                    {% else %}
+                        {% for chapter in course.chapters %}
+                        <li>{{ chapter.title if chapter.title else chapter.name if chapter.name else 'Chapter ' + loop.index|string }}</li>
+                        {% endfor %}
+                    {% endif %}
                 </ul>
             </div>
         </div>

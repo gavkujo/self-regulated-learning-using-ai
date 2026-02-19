@@ -633,12 +633,42 @@
         
         // Progress Chart
         const progressCtx = document.getElementById('progress-chart').getContext('2d');
+        
+        // Calculate progress data from analytics
+        const totalQuizzes = {{ analytics.engagement.total_quizzes|default(0) }};
+        const journalEntries = {{ analytics.engagement.journal_entries|default(0) }};
+        const pagesViewed = {{ analytics.engagement.pages_viewed|default(0) }};
+        
+        // Determine progress status based on activity
+        let completedPercent = 0;
+        let inProgressPercent = 0;
+        let notStartedPercent = 100;
+        
+        if (totalQuizzes > 0 || journalEntries > 0 || pagesViewed > 0) {
+            // User has started learning
+            const activityScore = Math.min((totalQuizzes * 10) + (journalEntries * 5) + (pagesViewed * 2), 100);
+            
+            if (activityScore >= 80) {
+                completedPercent = 60;
+                inProgressPercent = 30;
+                notStartedPercent = 10;
+            } else if (activityScore >= 40) {
+                completedPercent = 20;
+                inProgressPercent = 50;
+                notStartedPercent = 30;
+            } else {
+                completedPercent = 5;
+                inProgressPercent = 35;
+                notStartedPercent = 60;
+            }
+        }
+        
         const progressChart = new Chart(progressCtx, {
             type: 'doughnut',
             data: {
                 labels: ['Completed', 'In Progress', 'Not Started'],
                 datasets: [{
-                    data: [0, 0, 100],
+                    data: [completedPercent, inProgressPercent, notStartedPercent],
                     backgroundColor: ['#1cc88a', '#4e73df', '#e0e0e0']
                 }]
             },
@@ -694,10 +724,25 @@
             }
         });
         
+        // Update quiz data with actual data if available
+        {% if analytics.recent_quizzes %}
+        const actualQuizData = {
+            labels: [{% for quiz in analytics.recent_quizzes %}'{{ quiz.timestamp }}'{% if not loop.last %},{% endif %}{% endfor %}],
+            data: [{% for quiz in analytics.recent_quizzes %}{{ quiz.percentage }}{% if not loop.last %},{% endif %}{% endfor %}]
+        };
+        
+        if (actualQuizData.labels.length > 0) {
+            quizScoresChart.data.labels = actualQuizData.labels;
+            quizScoresChart.data.datasets[0].data = actualQuizData.data;
+            quizScoresChart.data.datasets[0].label = 'Your Quiz Scores (%)';
+            quizScoresChart.update();
+        }
+        {% endif %}
+        
         // Journal Scores Chart
         const journalScoresCtx = document.getElementById('journal-scores-chart').getContext('2d');
         
-        // Create journal scores chart with default data
+        // Create journal scores chart with actual data
         const journalScoresChart = new Chart(journalScoresCtx, {
             type: 'line',
             data: {
@@ -724,6 +769,24 @@
                 }
             }
         });
+        
+        // Update with actual journal data if available
+        {% if analytics.engagement.journal_entries > 0 %}
+        const journalData = {
+            labels: ['Forethought', 'Reflection'],
+            datasets: [{
+                label: 'Journal Ratings',
+                data: [{{ analytics.engagement.goal_specificity_score|default(0) }}, {{ analytics.engagement.reflection_depth_score|default(0) }}],
+                borderColor: '#4e73df',
+                backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                borderWidth: 2,
+                fill: true
+            }]
+        };
+        
+        journalScoresChart.data = journalData;
+        journalScoresChart.update();
+        {% endif %}
         
         // View options for quiz scores chart
         const viewOptions = document.querySelectorAll('.view-option');

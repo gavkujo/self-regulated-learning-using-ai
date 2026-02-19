@@ -179,7 +179,177 @@ Only return valid JSON — no markdown, no explanations, no intro/outro text."""
         logger.error(f"Error generating quiz: {str(e)}")
         return jsonify({'success': False, 'message': 'Failed to generate quiz'})
 
-@api_bp.route('/chat/send', methods=['POST'])
+@api_bp.route('/learning/mark_topic', methods=['POST'])
+@login_required
+def mark_topic_completed():
+    """Mark a topic as completed"""
+    user_id = session['user_id']
+    course_id = request.json.get('course_id')
+    topic_id = request.json.get('topic_id')
+    
+    if not all([course_id, topic_id]):
+        return jsonify({'success': False, 'message': 'Missing required fields'})
+    
+    try:
+        # Get enrollment
+        from app.models.database import Enrollment, LearningProgress
+        course = CourseService.get_by_course_id(course_id)
+        if not course:
+            return jsonify({'success': False, 'message': 'Course not found'})
+            
+        enrollment = Enrollment.query.filter_by(
+            user_id=user_id,
+            course_id=course.id
+        ).first()
+        
+        if not enrollment:
+            return jsonify({'success': False, 'message': 'Not enrolled in course'})
+        
+        # Mark topic as completed
+        progress = LearningProgress.query.filter_by(
+            enrollment_id=enrollment.id,
+            topic_id=topic_id
+        ).first()
+        
+        if not progress:
+            progress = LearningProgress(
+                enrollment_id=enrollment.id,
+                topic_id=topic_id,
+                completed=True,
+                completed_at=datetime.utcnow()
+            )
+            db.session.add(progress)
+        else:
+            progress.completed = True
+            progress.completed_at = datetime.utcnow()
+        
+        # Update overall progress
+        course_content = course.get_content()
+        total_topics = len(course_content.get('topics', []))
+        completed_topics = LearningProgress.query.filter_by(
+            enrollment_id=enrollment.id,
+            completed=True
+        ).count()
+        
+        enrollment.progress = (completed_topics / total_topics * 100) if total_topics > 0 else 0
+        
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'progress': enrollment.progress,
+            'message': 'Topic marked as completed'
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error marking topic as completed: {str(e)}")
+        return jsonify({'success': False, 'message': 'Error updating progress'})
+
+@api_bp.route('/learning/mark_page', methods=['POST'])
+@login_required
+def mark_page_completed():
+    """Mark a page as completed"""
+    user_id = session['user_id']
+    course_id = request.json.get('course_id')
+    topic_id = request.json.get('topic_id')
+    page_id = request.json.get('page_id')
+    duration_seconds = request.json.get('duration_seconds', 0)
+    
+    if not all([course_id, topic_id, page_id]):
+        return jsonify({'success': False, 'message': 'Missing required fields'})
+    
+    try:
+        # Get enrollment
+        from app.models.database import Enrollment, LearningProgress
+        course = CourseService.get_by_course_id(course_id)
+        if not course:
+            return jsonify({'success': False, 'message': 'Course not found'})
+            
+        enrollment = Enrollment.query.filter_by(
+            user_id=user_id,
+            course_id=course.id
+        ).first()
+        
+        if not enrollment:
+            return jsonify({'success': False, 'message': 'Not enrolled in course'})
+        
+        # Mark page as completed
+        progress = LearningProgress.query.filter_by(
+            enrollment_id=enrollment.id,
+            topic_id=topic_id,
+            page_id=page_id
+        ).first()
+        
+        if not progress:
+            progress = LearningProgress(
+                enrollment_id=enrollment.id,
+                topic_id=topic_id,
+                page_id=page_id,
+                time_spent=duration_seconds,
+                completed=True,
+                completed_at=datetime.utcnow()
+            )
+            db.session.add(progress)
+        else:
+            progress.time_spent += duration_seconds
+            progress.completed = True
+            progress.completed_at = datetime.utcnow()
+        
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Page marked as completed'
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error marking page as completed: {str(e)}")
+        return jsonify({'success': False, 'message': 'Error updating progress'})
+
+@api_bp.route('/learning/get_progress', methods=['GET'])
+@login_required
+def get_learning_progress():
+    """Get learning progress for a course"""
+    user_id = session['user_id']
+    course_id = request.args.get('course_id')
+    
+    if not course_id:
+        return jsonify({'success': False, 'message': 'Course ID required'})
+    
+    try:
+        # Get enrollment
+        from app.models.database import Enrollment, LearningProgress
+        course = CourseService.get_by_course_id(course_id)
+        if not course:
+            return jsonify({'success': False, 'message': 'Course not found'})
+            
+        enrollment = Enrollment.query.filter_by(
+            user_id=user_id,
+            course_id=course.id
+        ).first()
+        
+        if not enrollment:
+            return jsonify({'success': False, 'message': 'Not enrolled in course'})
+        
+        # Get completed topics
+        completed_topics = LearningProgress.query.filter_by(
+            enrollment_id=enrollment.id,
+            completed=True
+        ).all()
+        
+        completed_topic_ids = [p.topic_id for p in completed_topics if p.topic_id]
+        
+        return jsonify({
+            'success': True,
+            'progress': enrollment.progress,
+            'completed_topics': completed_topic_ids
+        })
+        
+    except Exception as e:
+        logger.error(f"Error getting learning progress: {str(e)}")
+        return jsonify({'success': False, 'message': 'Error getting progress'})
 @login_required
 def chat_send():
     """Send a chat message"""
@@ -305,11 +475,21 @@ def submit_quiz():
         
         questions = quiz_attempt.get_questions()
         score = 0
+        correct_answers = []
+        feedback = []
         
         for i, question in enumerate(questions):
-            if i < len(user_answers):
-                if user_answers[i] == question.get('answer') + 1:
+            if i < len(user_answers) and user_answers[i] is not None:
+                correct_answer_index = question.get('answer', 0)
+                user_answer_index = user_answers[i]
+                
+                if user_answer_index == correct_answer_index + 1:  # User answers are 1-indexed
                     score += 1
+                    correct_answers.append(i)
+                else:
+                    # Generate feedback for incorrect answers
+                    correct_option = question.get('options', [])[correct_answer_index] if correct_answer_index < len(question.get('options', [])) else "Unknown"
+                    feedback.append(f"The correct answer is: {correct_option}. Review the related concepts to improve your understanding.")
         
         quiz_attempt.score = score
         quiz_attempt.percentage = (score / quiz_attempt.total * 100) if quiz_attempt.total > 0 else 0
@@ -320,7 +500,9 @@ def submit_quiz():
             'success': True,
             'score': score,
             'total': quiz_attempt.total,
-            'percentage': round(quiz_attempt.percentage)
+            'percentage': round(quiz_attempt.percentage),
+            'correct_answers': correct_answers,
+            'feedback': feedback
         })
         
     except Exception as e:
