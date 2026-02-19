@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Vision-Learning - Register{% endblock %}
+{% block title %}ELARA - Register{% endblock %}
 
 {% block content %}
 <div class="auth-container">
     <div class="auth-header">
         <h2>Create an Account</h2>
-        <p>Join Vision-Learning and start your learning journey</p>
+        <p>Join ELARA and start your learning journey</p>
     </div>
     
-    <form method="POST" action="{{ url_for('register') }}">
+    <form method="POST" action="{{ url_for('auth.register') }}">
         <div class="form-group">
             <label for="username" class="form-label">Username</label>
             <input type="text" id="username" name="username" class="form-control" required>
@@ -27,12 +27,32 @@
         </div>
         
         <div class="form-group">
+            <label for="role" class="form-label">I am a:</label>
+            <div class="role-selector">
+                <label class="role-option">
+                    <input type="radio" name="role" value="student" checked>
+                    <div class="role-card">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Student</span>
+                    </div>
+                </label>
+                <label class="role-option">
+                    <input type="radio" name="role" value="teacher">
+                    <div class="role-card">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Teacher</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+        
+        <div class="form-group">
             <button type="submit" class="btn btn-primary btn-block">Register</button>
         </div>
     </form>
     
     <div class="auth-footer">
-        <p>Already have an account? <a href="{{ url_for('login') }}">Log In</a></p>
+        <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log In</a></p>
     </div>
 </div>
 {% endblock %}
@@ -43,6 +63,55 @@
         font-size: 0.85rem;
         color: var(--text-light);
         margin-top: 5px;
+    }
+    
+    .role-selector {
+        display: flex;
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    .role-option {
+        flex: 1;
+        cursor: pointer;
+    }
+    
+    .role-option input[type="radio"] {
+        display: none;
+    }
+    
+    .role-card {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .role-card i {
+        font-size: 2.5rem;
+        color: #666;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .role-card span {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .role-option input[type="radio"]:checked + .role-card {
+        border-color: var(--primary-color);
+        background: rgba(33, 150, 243, 0.05);
+    }
+    
+    .role-option input[type="radio"]:checked + .role-card i {
+        color: var(--primary-color);
+    }
+    
+    .role-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
     }
 </style>
 {% endblock %}

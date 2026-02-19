@@ -53,13 +53,17 @@ def register_blueprints(app):
     from app.routes.main import main_bp
     from app.routes.courses import courses_bp
     from app.routes.learning import learning_bp
+    from app.routes.teacher import teacher_bp
     from app.routes.api import api_bp
+    from app.routes.teacher_api import teacher_api_bp
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(courses_bp)
     app.register_blueprint(learning_bp)
+    app.register_blueprint(teacher_bp)
     app.register_blueprint(api_bp, url_prefix='/api')
+    app.register_blueprint(teacher_api_bp)
 
 def register_filters(app):
     """Register Jinja2 template filters"""

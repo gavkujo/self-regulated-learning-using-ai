@@ -27,6 +27,10 @@ def login():
             session['user_id'] = user.id
             session['username'] = user.username
             flash(message, 'success')
+            
+            # Redirect based on role
+            if user.role in ['teacher', 'admin']:
+                return redirect(url_for('teacher.dashboard'))
             return redirect(url_for('main.dashboard'))
         else:
             flash(message, 'danger')
@@ -40,12 +44,16 @@ def register():
         username = request.form.get('username')
         password = request.form.get('password')
         confirm_password = request.form.get('confirm_password')
+        role = request.form.get('role', 'student')
         
         if password != confirm_password:
             flash('Passwords do not match', 'danger')
             return render_template('register.html')
         
-        success, message, user = UserService.register(username, password)
+        if role not in ['student', 'teacher']:
+            role = 'student'
+        
+        success, message, user = UserService.register(username, password, role)
         
         if success:
             flash(message, 'success')

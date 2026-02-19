@@ -8,13 +8,14 @@ class UserService:
     """Service for user management"""
     
     @staticmethod
-    def register(username, password):
+    def register(username, password, role='student'):
         """
         Register a new user
         
         Args:
             username: Username
             password: Password
+            role: User role (student, teacher, admin)
             
         Returns:
             tuple: (success: bool, message: str, user: User or None)
@@ -28,13 +29,13 @@ class UserService:
             return False, "Username already exists.", None
         
         try:
-            user = User(username=username)
+            user = User(username=username, role=role)
             user.set_password(password)
             
             db.session.add(user)
             db.session.commit()
             
-            logger.info(f"User registered: {username}")
+            logger.info(f"User registered: {username} as {role}")
             return True, f"User {username} created successfully!", user
             
         except Exception as e:

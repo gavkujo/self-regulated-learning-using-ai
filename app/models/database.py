@@ -12,6 +12,7 @@ class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), default='student')  # student, teacher, admin
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -19,6 +20,8 @@ class User(db.Model):
     enrollments = db.relationship('Enrollment', back_populates='user', cascade='all, delete-orphan')
     journal_entries = db.relationship('JournalEntry', back_populates='user', cascade='all, delete-orphan')
     quiz_attempts = db.relationship('QuizAttempt', back_populates='user', cascade='all, delete-orphan')
+    created_courses = db.relationship('Course', back_populates='creator', foreign_keys='Course.creator_id')
+    course_admins = db.relationship('CourseAdmin', back_populates='user', cascade='all, delete-orphan')
     
     def set_password(self, password):
         """Hash and set password"""
@@ -46,11 +49,15 @@ class Course(db.Model):
     description = db.Column(db.Text)
     instructor = db.Column(db.String(100))
     content = db.Column(db.Text)  # JSON string of course content
+    creator_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    is_published = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Relationships
     enrollments = db.relationship('Enrollment', back_populates='course', cascade='all, delete-orphan')
+    creator = db.relationship('User', back_populates='created_courses', foreign_keys=[creator_id])
+    admins = db.relationship('CourseAdmin', back_populates='course', cascade='all, delete-orphan')
     
     def get_content(self):
         """Parse and return course content"""
@@ -206,3 +213,18 @@ class ChatHistory(db.Model):
             'assistant': self.bot_response,
             'timestamp': self.created_at.isoformat() if self.created_at else None
         }
+
+class CourseAdmin(db.Model):
+    """Course admin/co-teacher model"""
+    __tablename__ = 'course_admins'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    added_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    course = db.relationship('Course', back_populates='admins')
+    user = db.relationship('User', back_populates='course_admins')
+    
+    __table_args__ = (db.UniqueConstraint('course_id', 'user_id', name='unique_course_admin'),)
