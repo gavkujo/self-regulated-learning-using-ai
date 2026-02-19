@@ -54,7 +54,12 @@
             <tbody>
                 {% for student in students %}
                 <tr>
-                    <td><strong>{{ student.username }}</strong></td>
+                    <td>
+                        <a href="{{ url_for('teacher.view_student_profile', course_id=course_id, student_id=student.id) }}" 
+                           class="student-link">
+                            <strong>{{ student.username }}</strong>
+                        </a>
+                    </td>
                     <td>
                         <div class="progress-bar-small">
                             <div class="progress-fill" style="width: {{ student.progress }}%"></div>
@@ -218,6 +223,17 @@
 .empty-state i {
     font-size: 4rem;
     margin-bottom: 15px;
+}
+
+.student-link {
+    color: #2196F3;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.student-link:hover {
+    color: #1976D2;
+    text-decoration: underline;
 }
 </style>
 {% endblock %}

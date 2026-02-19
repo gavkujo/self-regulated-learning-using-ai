@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+
+{% block title %}ELARA - Student Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div>
+            <h1>{{ student.username }}</h1>
+            <p>{{ course.title }}</p>
+        </div>
+        <a href="{{ url_for('teacher.view_students', course_id=course_id) }}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Students
+        </a>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-box">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>{{ journal_entries|length }}</h3>
+            <p>Journal Entries</p>
+        </div>
+        <div class="stat-box">
+            <i class="fas fa-question-circle"></i>
+            <h3>{{ quiz_attempts|length }}</h3>
+            <p>Quizzes Taken</p>
+        </div>
+        <div class="stat-box">
+            <i class="fas fa-star"></i>
+            <h3>{{ avg_score }}%</h3>
+            <p>Avg Quiz Score</p>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="journal-section">
+            <h2><i class="fas fa-book"></i> Journal Entries</h2>
+            
+            <div class="journal-tabs">
+                <button class="tab-btn active" onclick="showTab('forethought')">
+                    Forethought ({{ forethought|length }})
+                </button>
+                <button class="tab-btn" onclick="showTab('performance')">
+                    Performance ({{ performance|length }})
+                </button>
+                <button class="tab-btn" onclick="showTab('reflection')">
+                    Reflection ({{ reflection|length }})
+                </button>
+            </div>
+
+            <div id="forethought" class="tab-content active">
+                {% for entry in forethought %}
+                <div class="journal-card">
+                    <div class="journal-header">
+                        <span class="journal-date">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span class="rating-badge">Rating: {{ entry.rating }}/10</span>
+                    </div>
+                    <div class="journal-text">{{ entry.text }}</div>
+                    <div class="ai-suggestion">
+                        <strong>AI Suggestion:</strong> {{ entry.suggestion }}
+                    </div>
+                    
+                    {% if entry.teacher_comment %}
+                    <div class="teacher-comment">
+                        <div class="comment-header">
+                            <i class="fas fa-user-tie"></i>
+                            <strong>{{ entry.teacher_username }}</strong>
+                            <span>{{ entry.commented_at }}</span>
+                        </div>
+                        <div class="comment-text">{{ entry.teacher_comment }}</div>
+                    </div>
+                    {% else %}
+                    <div class="comment-form">
+                        <textarea id="comment-{{ entry.id }}" placeholder="Add your feedback..." rows="2"></textarea>
+                        <button onclick="addComment({{ entry.id }})" class="btn btn-sm btn-primary">
+                            <i class="fas fa-comment"></i> Add Comment
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="empty-text">No forethought entries yet</p>
+                {% endfor %}
+            </div>
+
+            <div id="performance" class="tab-content">
+                {% for entry in performance %}
+                <div class="journal-card">
+                    <div class="journal-header">
+                        <span class="journal-date">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span class="rating-badge">Rating: {{ entry.rating }}/10</span>
+                    </div>
+                    <div class="journal-text">{{ entry.text }}</div>
+                    <div class="ai-suggestion">
+                        <strong>AI Suggestion:</strong> {{ entry.suggestion }}
+                    </div>
+                    
+                    {% if entry.teacher_comment %}
+                    <div class="teacher-comment">
+                        <div class="comment-header">
+                            <i class="fas fa-user-tie"></i>
+                            <strong>{{ entry.teacher_username }}</strong>
+                            <span>{{ entry.commented_at }}</span>
+                        </div>
+                        <div class="comment-text">{{ entry.teacher_comment }}</div>
+                    </div>
+                    {% else %}
+                    <div class="comment-form">
+                        <textarea id="comment-{{ entry.id }}" placeholder="Add your feedback..." rows="2"></textarea>
+                        <button onclick="addComment({{ entry.id }})" class="btn btn-sm btn-primary">
+                            <i class="fas fa-comment"></i> Add Comment
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="empty-text">No performance entries yet</p>
+                {% endfor %}
+            </div>
+
+            <div id="reflection" class="tab-content">
+                {% for entry in reflection %}
+                <div class="journal-card">
+                    <div class="journal-header">
+                        <span class="journal-date">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span class="rating-badge">Rating: {{ entry.rating }}/10</span>
+                    </div>
+                    <div class="journal-text">{{ entry.text }}</div>
+                    <div class="ai-suggestion">
+                        <strong>AI Suggestion:</strong> {{ entry.suggestion }}
+                    </div>
+                    
+                    {% if entry.teacher_comment %}
+                    <div class="teacher-comment">
+                        <div class="comment-header">
+                            <i class="fas fa-user-tie"></i>
+                            <strong>{{ entry.teacher_username }}</strong>
+                            <span>{{ entry.commented_at }}</span>
+                        </div>
+                        <div class="comment-text">{{ entry.teacher_comment }}</div>
+                    </div>
+                    {% else %}
+                    <div class="comment-form">
+                        <textarea id="comment-{{ entry.id }}" placeholder="Add your feedback..." rows="2"></textarea>
+                        <button onclick="addComment({{ entry.id }})" class="btn btn-sm btn-primary">
+                            <i class="fas fa-comment"></i> Add Comment
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="empty-text">No reflection entries yet</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="quiz-section">
+            <h2><i class="fas fa-clipboard-check"></i> Quiz History</h2>
+            {% if quiz_attempts %}
+            <div class="quiz-list">
+                {% for quiz in quiz_attempts %}
+                <div class="quiz-card">
+                    <div class="quiz-header">
+                        <strong>{{ quiz.topic or 'General Quiz' }}</strong>
+                        <span class="score-badge {% if quiz.percentage >= 80 %}score-high{% elif quiz.percentage >= 60 %}score-mid{% else %}score-low{% endif %}">
+                            {{ quiz.percentage|round }}%
+                        </span>
+                    </div>
+                    <div class="quiz-details">
+                        <span>{{ quiz.score }}/{{ quiz.total }} correct</span>
+                        <span>{{ quiz.created_at.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-text">No quizzes taken yet</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+}
+
+async function addComment(entryId) {
+    const textarea = document.getElementById(`comment-${entryId}`);
+    const comment = textarea.value.trim();
+    
+    if (!comment) {
+        alert('Please enter a comment');
+        return;
+    }
+    
+    const response = await fetch(`/api/teacher/journal/${entryId}/comment`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({comment})
+    });
+    
+    const data = await response.json();
+    if (data.success) {
+        location.reload();
+    } else {
+        alert(data.message);
+    }
+}
+</script>
+
+<style>
+.profile-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.profile-header h1 {
+    font-size: 2rem;
+    margin-bottom: 5px;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-box {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.stat-box i {
+    font-size: 2.5rem;
+    color: #2196F3;
+    margin-bottom: 10px;
+}
+
+.stat-box h3 {
+    font-size: 2rem;
+    margin: 10px 0 5px;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+}
+
+.journal-section, .quiz-section {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.journal-tabs {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.tab-btn {
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+}
+
+.tab-btn.active {
+    color: #2196F3;
+    border-bottom-color: #2196F3;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.journal-card {
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border-left: 4px solid #2196F3;
+}
+
+.journal-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.journal-date {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.rating-badge {
+    background: #E3F2FD;
+    color: #1976D2;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.journal-text {
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.ai-suggestion {
+    background: #FFF3E0;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.teacher-comment {
+    background: #E8F5E9;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: #2E7D32;
+    font-size: 0.9rem;
+}
+
+.comment-text {
+    color: #333;
+    line-height: 1.5;
+}
+
+.comment-form {
+    margin-top: 15px;
+}
+
+.comment-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-family: inherit;
+}
+
+.quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.quiz-card {
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+}
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.quiz-details {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.score-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.score-high {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.score-mid {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.score-low {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.empty-text {
+    text-align: center;
+    color: #999;
+    padding: 40px 20px;
+}
+
+@media (max-width: 1024px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

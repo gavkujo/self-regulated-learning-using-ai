@@ -54,6 +54,16 @@
                     </div>
                     <div class="journal-entry-text">{{ entry.text }}</div>
                     <div class="journal-entry-suggestion">{{ entry.suggestion }}</div>
+                    {% if entry.teacher_comment %}
+                    <div class="teacher-feedback">
+                        <div class="feedback-header">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <strong>Teacher Feedback from {{ entry.teacher_username }}</strong>
+                            <span class="feedback-date">{{ entry.commented_at }}</span>
+                        </div>
+                        <div class="feedback-text">{{ entry.teacher_comment }}</div>
+                    </div>
+                    {% endif %}
                 </div>
                 {% endfor %}
             {% else %}
@@ -103,6 +113,16 @@
                     </div>
                     <div class="journal-entry-text">{{ entry.text }}</div>
                     <div class="journal-entry-suggestion">{{ entry.suggestion }}</div>
+                    {% if entry.teacher_comment %}
+                    <div class="teacher-feedback">
+                        <div class="feedback-header">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <strong>Teacher Feedback from {{ entry.teacher_username }}</strong>
+                            <span class="feedback-date">{{ entry.commented_at }}</span>
+                        </div>
+                        <div class="feedback-text">{{ entry.teacher_comment }}</div>
+                    </div>
+                    {% endif %}
                 </div>
                 {% endfor %}
             {% else %}
@@ -152,6 +172,16 @@
                     </div>
                     <div class="journal-entry-text">{{ entry.text }}</div>
                     <div class="journal-entry-suggestion">{{ entry.suggestion }}</div>
+                    {% if entry.teacher_comment %}
+                    <div class="teacher-feedback">
+                        <div class="feedback-header">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <strong>Teacher Feedback from {{ entry.teacher_username }}</strong>
+                            <span class="feedback-date">{{ entry.commented_at }}</span>
+                        </div>
+                        <div class="feedback-text">{{ entry.teacher_comment }}</div>
+                    </div>
+                    {% endif %}
                 </div>
                 {% endfor %}
             {% else %}
@@ -268,6 +298,51 @@
         padding: 30px;
         text-align: center;
         color: var(--text-light);
+    }
+    
+    .teacher-feedback {
+        background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+        border-left: 4px solid #4CAF50;
+        padding: 15px;
+        margin-top: 15px;
+        border-radius: 8px;
+        animation: slideIn 0.3s ease;
+    }
+    
+    .feedback-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        color: #2E7D32;
+        font-size: 0.95rem;
+    }
+    
+    .feedback-header i {
+        font-size: 1.2rem;
+    }
+    
+    .feedback-date {
+        margin-left: auto;
+        font-size: 0.85rem;
+        color: #558B2F;
+    }
+    
+    .feedback-text {
+        color: #1B5E20;
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 </style>
 {% endblock %}

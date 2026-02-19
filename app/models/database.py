@@ -116,10 +116,14 @@ class JournalEntry(db.Model):
     text = db.Column(db.Text, nullable=False)
     rating = db.Column(db.Integer)
     suggestion = db.Column(db.Text)
+    teacher_comment = db.Column(db.Text)  # Teacher feedback
+    teacher_id = db.Column(db.Integer, db.ForeignKey('users.id'))  # Who commented
+    commented_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
-    user = db.relationship('User', back_populates='journal_entries')
+    user = db.relationship('User', back_populates='journal_entries', foreign_keys=[user_id])
+    teacher = db.relationship('User', foreign_keys=[teacher_id])
     
     def to_dict(self):
         """Convert to dictionary"""
@@ -128,6 +132,9 @@ class JournalEntry(db.Model):
             'text': self.text,
             'rating': self.rating,
             'suggestion': self.suggestion,
+            'teacher_comment': self.teacher_comment,
+            'teacher_username': self.teacher.username if self.teacher else None,
+            'commented_at': self.commented_at.strftime("%Y-%m-%d %H:%M") if self.commented_at else None,
             'timestamp': self.created_at.strftime("%Y-%m-%d %H:%M") if self.created_at else None
         }
 

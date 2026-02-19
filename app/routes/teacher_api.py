@@ -95,6 +95,43 @@ def remove_admin(course_id, user_id):
     
     return jsonify({'success': success, 'message': message})
 
+@teacher_api_bp.route('/journal/<int:entry_id>/comment', methods=['POST'])
+@teacher_required_api
+def add_journal_comment(entry_id):
+    """Add teacher comment to journal entry"""
+    from app.models.database import JournalEntry
+    from datetime import datetime
+    
+    entry = JournalEntry.query.get(entry_id)
+    if not entry:
+        return jsonify({'success': False, 'message': 'Entry not found'}), 404
+    
+    # Check if teacher has access to this course
+    if not TeacherService.is_course_admin(session['user_id'], entry.course_id):
+        return jsonify({'success': False, 'message': 'Not authorized'}), 403
+    
+    comment = request.json.get('comment')
+    if not comment:
+        return jsonify({'success': False, 'message': 'Comment required'}), 400
+    
+    try:
+        entry.teacher_comment = comment
+        entry.teacher_id = session['user_id']
+        entry.commented_at = datetime.utcnow()
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Comment added',
+            'comment': comment,
+            'teacher_username': session['username'],
+            'commented_at': entry.commented_at.strftime("%Y-%m-%d %H:%M")
+        })
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error adding comment: {str(e)}")
+        return jsonify({'success': False, 'message': 'Error adding comment'}), 500
+
 @teacher_api_bp.route('/course/<course_id>/delete', methods=['DELETE'])
 @teacher_required_api
 def delete_course(course_id):

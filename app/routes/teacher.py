@@ -153,6 +153,52 @@ def view_students(course_id):
                           students=students,
                           stats=stats)
 
+@teacher_bp.route('/course/<course_id>/student/<int:student_id>')
+@teacher_required
+@course_admin_required
+def view_student_profile(course_id, student_id):
+    """View individual student profile"""
+    course = CourseService.get_by_course_id(course_id)
+    if not course:
+        flash('Course not found', 'danger')
+        return redirect(url_for('teacher.dashboard'))
+    
+    student = User.query.get(student_id)
+    if not student:
+        flash('Student not found', 'danger')
+        return redirect(url_for('teacher.view_students', course_id=course_id))
+    
+    # Get student's activity
+    from app.models.database import JournalEntry, QuizAttempt
+    
+    journal_entries = JournalEntry.query.filter_by(
+        user_id=student_id,
+        course_id=course_id
+    ).order_by(JournalEntry.created_at.desc()).all()
+    
+    quiz_attempts = QuizAttempt.query.filter_by(
+        user_id=student_id,
+        course_id=course_id
+    ).order_by(QuizAttempt.created_at.desc()).all()
+    
+    # Calculate stats
+    avg_score = sum(q.percentage for q in quiz_attempts) / len(quiz_attempts) if quiz_attempts else 0
+    
+    forethought = [j for j in journal_entries if j.journal_type == 'forethought']
+    performance = [j for j in journal_entries if j.journal_type == 'performance']
+    reflection = [j for j in journal_entries if j.journal_type == 'reflection']
+    
+    return render_template('teacher/student_profile.html',
+                          course_id=course_id,
+                          course=course,
+                          student=student,
+                          journal_entries=journal_entries,
+                          forethought=forethought,
+                          performance=performance,
+                          reflection=reflection,
+                          quiz_attempts=quiz_attempts,
+                          avg_score=round(avg_score, 1))
+
 @teacher_bp.route('/course/<course_id>/admins')
 @teacher_required
 @course_admin_required
