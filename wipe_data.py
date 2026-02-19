@@ -27,16 +27,28 @@ def wipe_database_data():
             
             print("🗑️ Wiping database data...")
             
-            # Disable foreign key constraints temporarily
-            db.session.execute(db.text('SET FOREIGN_KEY_CHECKS = 0;'))
+            # Check if we're using PostgreSQL or SQLite
+            engine_name = db.engine.name
             
-            # Clear each table
-            for table in tables:
-                result = db.session.execute(db.text(f'DELETE FROM {table};'))
-                print(f"   Cleared {result.rowcount} rows from {table}")
+            if engine_name == 'postgresql':
+                # PostgreSQL syntax
+                db.session.execute(db.text('SET session_replication_role = replica;'))
+                
+                for table in tables:
+                    result = db.session.execute(db.text(f'DELETE FROM {table};'))
+                    print(f"   Cleared {result.rowcount} rows from {table}")
+                
+                db.session.execute(db.text('SET session_replication_role = DEFAULT;'))
             
-            # Re-enable foreign key constraints
-            db.session.execute(db.text('SET FOREIGN_KEY_CHECKS = 1;'))
+            else:
+                # SQLite syntax
+                db.session.execute(db.text('PRAGMA foreign_keys = OFF;'))
+                
+                for table in tables:
+                    result = db.session.execute(db.text(f'DELETE FROM {table};'))
+                    print(f"   Cleared {result.rowcount} rows from {table}")
+                
+                db.session.execute(db.text('PRAGMA foreign_keys = ON;'))
             
             db.session.commit()
             print("✅ Database data wiped successfully!")
