@@ -635,18 +635,18 @@
         const progressCtx = document.getElementById('progress-chart').getContext('2d');
         
         // Calculate progress data from topic stats
-        const topicStats = {{ analytics.engagement.topic_stats|tojson }};
+        const topicStats = {{ analytics.engagement.topic_stats|default({'completed': 0, 'in_progress': 0, 'not_started': 0})|tojson }};
         
         let completedPercent = 0;
         let inProgressPercent = 0;
         let notStartedPercent = 100;
         
-        const totalTopics = topicStats.completed + topicStats.in_progress + topicStats.not_started;
+        const totalTopics = (topicStats.completed || 0) + (topicStats.in_progress || 0) + (topicStats.not_started || 0);
         
         if (totalTopics > 0) {
-            completedPercent = Math.round((topicStats.completed / totalTopics) * 100);
-            inProgressPercent = Math.round((topicStats.in_progress / totalTopics) * 100);
-            notStartedPercent = Math.round((topicStats.not_started / totalTopics) * 100);
+            completedPercent = Math.round(((topicStats.completed || 0) / totalTopics) * 100);
+            inProgressPercent = Math.round(((topicStats.in_progress || 0) / totalTopics) * 100);
+            notStartedPercent = Math.round(((topicStats.not_started || 0) / totalTopics) * 100);
         }
         
         const progressChart = new Chart(progressCtx, {

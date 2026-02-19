@@ -128,47 +128,58 @@ def analytics():
     # Get topic/chapter status for pie chart
     topic_stats = {'completed': 0, 'in_progress': 0, 'not_started': 0}
     
-    for enrollment in enrollments:
-        course = CourseService.get_by_course_id(enrollment.course.course_id)
-        if course:
-            course_content = course.get_content()
-            topics = course_content.get('topics', [])
-            
-            for topic in topics:
-                topic_id = topic.get('id')
+    try:
+        for enrollment in enrollments:
+            course = CourseService.get_by_course_id(enrollment.course.course_id)
+            if course:
+                course_content = course.get_content()
+                topics = course_content.get('topics', [])
                 
-                # Check if topic is completed
-                topic_completed = LearningProgress.query.filter_by(
-                    enrollment_id=enrollment.id,
-                    topic_id=topic_id,
-                    completed=True
-                ).filter(LearningProgress.page_id.is_(None)).first()
-                
-                if topic_completed:
-                    topic_stats['completed'] += 1
-                else:
-                    # Check if any pages in topic have been viewed
-                    pages_viewed = LearningProgress.query.filter_by(
-                        enrollment_id=enrollment.id,
-                        topic_id=topic_id
-                    ).filter(LearningProgress.page_id.isnot(None)).first()
+                for topic in topics:
+                    topic_id = topic.get('id')
+                    if not topic_id:
+                        continue
                     
-                    if pages_viewed:
-                        topic_stats['in_progress'] += 1
+                    # Check if topic is completed
+                    topic_completed = LearningProgress.query.filter_by(
+                        enrollment_id=enrollment.id,
+                        topic_id=topic_id,
+                        completed=True
+                    ).filter(LearningProgress.page_id.is_(None)).first()
+                    
+                    if topic_completed:
+                        topic_stats['completed'] += 1
                     else:
-                        topic_stats['not_started'] += 1
+                        # Check if any pages in topic have been viewed
+                        pages_viewed = LearningProgress.query.filter_by(
+                            enrollment_id=enrollment.id,
+                            topic_id=topic_id
+                        ).filter(LearningProgress.page_id.isnot(None)).first()
+                        
+                        if pages_viewed:
+                            topic_stats['in_progress'] += 1
+                        else:
+                            topic_stats['not_started'] += 1
+    except Exception as e:
+        logger.error(f"Error calculating topic stats: {str(e)}")
+        topic_stats = {'completed': 0, 'in_progress': 0, 'not_started': 0}
     
     # Get page data for engagement calculation
     total_pages_viewed = 0
     total_time_spent = 0
     
-    for enrollment in enrollments:
-        page_progress = LearningProgress.query.filter_by(
-            enrollment_id=enrollment.id
-        ).filter(LearningProgress.page_id.isnot(None)).all()
-        
-        total_pages_viewed += len(page_progress)
-        total_time_spent += sum(p.time_spent or 0 for p in page_progress)
+    try:
+        for enrollment in enrollments:
+            page_progress = LearningProgress.query.filter_by(
+                enrollment_id=enrollment.id
+            ).filter(LearningProgress.page_id.isnot(None)).all()
+            
+            total_pages_viewed += len(page_progress)
+            total_time_spent += sum(p.time_spent or 0 for p in page_progress)
+    except Exception as e:
+        logger.error(f"Error calculating page data: {str(e)}")
+        total_pages_viewed = 0
+        total_time_spent = 0
 
     # Calculate engagement components (simplified)
     quiz_engagement = min(total_quizzes * 10, 30)  # 10 points per quiz, max 30
