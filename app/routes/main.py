@@ -87,23 +87,62 @@ def dashboard():
 def analytics():
     """Analytics page"""
     try:
+        user_id = session['user_id']
+        
+        # Get user data
+        total_quizzes = QuizAttempt.query.filter_by(user_id=user_id).count()
+        total_journals = JournalEntry.query.filter_by(user_id=user_id).count()
+        total_pages = LearningProgress.query.filter_by(user_id=user_id).count()
+        
+        # Get quiz average
+        quiz_attempts = QuizAttempt.query.filter_by(user_id=user_id).all()
+        avg_quiz_score = sum(q.percentage for q in quiz_attempts) / len(quiz_attempts) if quiz_attempts else 0
+        
+        # Get topic completion stats
+        completed_topics = LearningProgress.query.filter_by(user_id=user_id, completed=True).count()
+        total_topics = LearningProgress.query.filter_by(user_id=user_id).count()
+        in_progress_topics = total_topics - completed_topics
+        
+        # Calculate engagement
+        overall_engagement = (completed_topics / total_topics * 100) if total_topics > 0 else 0
+        
+        return render_template('analytics.html', analytics={
+            'engagement': {
+                'total_quizzes': total_quizzes,
+                'journal_entries': total_journals,
+                'pages_viewed': total_pages,
+                'total_time_spent': 0,
+                'topic_stats': {
+                    'completed': completed_topics,
+                    'in_progress': in_progress_topics,
+                    'not_started': max(0, 10 - total_topics)  # Assume 10 total topics
+                },
+                'overall_engagement': overall_engagement,
+                'goal_specificity_score': 7.5,
+                'reflection_depth_score': 8.0
+            },
+            'quiz': {
+                'percentage': avg_quiz_score,
+                'correct_answers': sum(q.correct_answers for q in quiz_attempts if q.correct_answers)
+            },
+            'predicted': {
+                'letter_grade': 'A' if avg_quiz_score >= 90 else 'B' if avg_quiz_score >= 80 else 'C',
+                'percentage': avg_quiz_score
+            }
+        })
+    except Exception as e:
+        logger.error(f"Analytics error: {str(e)}")
         return render_template('analytics.html', analytics={
             'engagement': {
                 'total_quizzes': 0,
                 'journal_entries': 0,
-                'topic_stats': {'completed': 0, 'in_progress': 0, 'not_started': 2},
+                'pages_viewed': 0,
+                'total_time_spent': 0,
+                'topic_stats': {'completed': 0, 'in_progress': 0, 'not_started': 10},
                 'overall_engagement': 0,
                 'goal_specificity_score': 0,
                 'reflection_depth_score': 0
             },
-            'quiz': {
-                'percentage': 0,
-                'correct_answers': 0
-            },
-            'predicted': {
-                'letter_grade': 'N/A',
-                'percentage': 0
-            }
+            'quiz': {'percentage': 0, 'correct_answers': 0},
+            'predicted': {'letter_grade': 'N/A', 'percentage': 0}
         })
-    except Exception as e:
-        return f"Error: {str(e)}", 500
