@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Vision-Learning - Courses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Courses</h1>
+</div>
+
+{% if registered_courses %}
+<div class="section">
+    <h2 class="section-title">My Enrolled Courses</h2>
+    <div class="grid">
+        {% for course in registered_courses %}
+        <div class="card course-card">
+            <div class="card-body">
+                <h3 class="course-title">{{ course.name }}</h3>
+                <p class="course-instructor">Instructor: {{ course.professor|default(course.instructor|default('Unknown')) }}</p>
+                <p class="course-description">{{ course.syllabus|default(course.description)|truncate(100, true) }}</p>
+                <div class="progress-container">
+                    <div class="progress-bar" style="width: {{ course.progress }}%"></div>
+                </div>
+                <p class="progress-text">{{ course.progress|round }}% Complete</p>
+            </div>
+            <div class="card-footer">
+                <div class="course-actions">
+                    <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-primary">Continue</a>
+                    <button class="btn btn-outline unregister-course-btn" data-course-id="{{ course.id }}">Unregister</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="section">
+    <h2 class="section-title">Available Courses</h2>
+    {% if available_courses %}
+    <div class="grid">
+        {% for course in available_courses %}
+        <div class="card course-card">
+            <div class="card-body">
+                <h3 class="course-title">{{ course.name }}</h3>
+                <p class="course-instructor">Instructor: {{ course.professor|default(course.instructor|default('Unknown')) }}</p>
+                <p class="course-description">{{ course.syllabus|default(course.description)|truncate(150, true) }}</p>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-primary btn-block register-course-btn" data-course-id="{{ course.id }}">Enroll Now</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-book"></i>
+        <h3>No available courses</h3>
+        <p>All courses are already in your enrolled list.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 40px;
+    }
+    
+    .page-header h1 {
+        font-size: 2.5rem;
+        color: var(--secondary-color);
+    }
+    
+    .section {
+        margin-bottom: 60px;
+    }
+    
+    .section-title {
+        font-size: 1.8rem;
+        color: var(--secondary-color);
+        margin-bottom: 30px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary-color);
+    }
+    
+    .course-actions {
+        display: flex;
+        justify-content: space-between;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle course registration
+        const registerButtons = document.querySelectorAll('.register-course-btn');
+        registerButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const courseId = this.getAttribute('data-course-id');
+                
+                // Disable button to prevent multiple clicks
+                this.disabled = true;
+                this.textContent = 'Enrolling...';
+                
+                // Send registration request
+                fetch('/api/register_course', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Reload page to show updated course list
+                        window.location.reload();
+                    } else {
+                        // Re-enable button and show error
+                        this.disabled = false;
+                        this.textContent = 'Enroll Now';
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    // Re-enable button and show error
+                    this.disabled = false;
+                    this.textContent = 'Enroll Now';
+                    alert('Error: ' + error);
+                });
+            });
+        });
+        
+        // Handle course unregistration
+        const unregisterButtons = document.querySelectorAll('.unregister-course-btn');
+        unregisterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                if (!confirm('Are you sure you want to unregister from this course?')) {
+                    return;
+                }
+                
+                const courseId = this.getAttribute('data-course-id');
+                
+                // Disable button to prevent multiple clicks
+                this.disabled = true;
+                this.textContent = 'Unregistering...';
+                
+                // Send unregistration request
+                fetch('/api/unregister_course', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Reload page to show updated course list
+                        window.location.reload();
+                    } else {
+                        // Re-enable button and show error
+                        this.disabled = false;
+                        this.textContent = 'Unregister';
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    // Re-enable button and show error
+                    this.disabled = false;
+                    this.textContent = 'Unregister';
+                    alert('Error: ' + error);
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

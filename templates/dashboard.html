@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Vision-Learning - Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1 class="dashboard-title">Welcome, {{ username }}</h1>
+    <a href="{{ url_for('courses') }}" class="btn btn-primary">Browse Courses</a>
+</div>
+
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <i class="fas fa-book"></i>
+        <h3>{{ courses|length }}</h3>
+        <p>Enrolled Courses</p>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-tasks"></i>
+        <h3>{{ total_activities }}</h3>
+        <p>Total Activities</p>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-chart-line"></i>
+        <h3>
+            {% set total_progress = 0 %}
+            {% for course in courses %}
+                {% set total_progress = total_progress + course.progress %}
+            {% endfor %}
+            {% if courses|length > 0 %}
+                {{ (total_progress / courses|length)|round|default(0) }}%
+            {% else %}
+                0%
+            {% endif %}
+        </h3>
+        <p>Average Progress</p>
+    </div>
+</div>
+
+<div class="dashboard-sections">
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2>My Courses</h2>
+            <a href="{{ url_for('courses') }}" class="btn btn-outline">View All</a>
+        </div>
+        
+        {% if courses %}
+        <div class="grid">
+            {% for course in courses %}
+            <div class="card course-card">
+                <div class="card-body">
+                    <h3 class="course-title">{{ course.name }}</h3>
+                    <p class="course-instructor">Instructor: {{ course.professor|default('Unknown') }}</p>
+                    <div class="progress-container">
+                        <div class="progress-bar" data-progress="{{ course.progress|default(0)|round }}"></div>
+                    </div>
+                    <p class="progress-text">{{ course.progress|round }}% Complete</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-primary btn-block">Continue Learning</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-book-open"></i>
+            <h3>No courses yet</h3>
+            <p>You haven't enrolled in any courses yet.</p>
+            <a href="{{ url_for('courses') }}" class="btn btn-primary">Browse Courses</a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2>Recent Activity</h2>
+            <a href="{{ url_for('analytics') }}" class="btn btn-primary analytics-btn">
+                <i class="fas fa-chart-bar"></i> View Analytics
+            </a>
+        </div>
+        
+        <div class="activity-container card">
+            {% if recent_activity %}
+            <div class="activity-list">
+                {% for activity in recent_activity %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        {% if activity.type == 'Quiz' %}
+                        <i class="fas fa-question-circle"></i>
+                        {% elif 'Journal' in activity.type %}
+                        <i class="fas fa-pen-alt"></i>
+                        {% else %}
+                        <i class="fas fa-check-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4>{{ activity.type }}</h4>
+                            <span class="activity-time">{{ activity.timestamp }}</span>
+                        </div>
+                        <p class="activity-details">{{ activity.details }}</p>
+                        <p class="activity-course">{{ activity.course }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-history"></i>
+                <h3>No recent activity</h3>
+                <p>Your recent activities will appear here.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

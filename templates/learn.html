@@ -1,0 +1,884 @@
+{% extends "base.html" %}
+
+{% block title %}Vision-Learning - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="learn-container" data-course-id="{{ course_id }}" data-topic-id="{{ current_topic.id if current_topic else '' }}" data-page-idx="{{ request.args.get('page', '0') }}">
+    <div class="learn-sidebar">
+        <div class="course-info">
+            <h2>{{ course.title }}</h2>
+            <div class="progress-container">
+                <div class="progress-bar progress-width-{{ progress.progress|default(0)|round|int }}"></div>
+            </div>
+            <p class="progress-text">{{ progress.progress|default(0)|round }}% Complete</p>
+        </div>
+        
+        <div class="module-list">
+            {% for topic in course.topics %}
+            <div class="module-item {% if topic.id == topic_id %}active{% endif %} {% if topic.id in progress.completed_topics %}completed{% endif %}">
+                <a href="{{ url_for('learn', course_id=course_id, topic_id=topic.id) }}" class="module-link">
+                    <div class="module-status">
+                        {% if topic.id in progress.completed_topics %}
+                        <i class="fas fa-check-circle"></i>
+                        {% else %}
+                        <i class="far fa-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div class="module-info">
+                        <h3>{{ topic.title }}</h3>
+                        <p>{{ topic.pages|length }} pages</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="sidebar-actions">
+            <a href="{{ url_for('course_detail', course_id=course_id) }}" class="btn btn-outline btn-block">Back to Course</a>
+        </div>
+    </div>
+    
+    <div class="learn-content">
+        <div class="content-header">
+            <h1>{{ course.title }}</h1>
+            
+            <div class="content-nav">
+                <a href="{{ url_for('course_detail', course_id=course_id) }}" class="btn btn-outline">
+                    <i class="fas fa-chevron-left"></i> Back to Course
+                </a>
+            </div>
+        </div>
+        
+        <div class="content-body">
+            <div class="module-content">
+                {% if current_topic %}
+                    <h2>{{ current_topic.title }}</h2>
+                    
+                    {% if current_topic.pages and current_topic.pages|length > 0 %}
+                        {% set page_idx = request.args.get('page', '0')|int %}
+                        {% if page_idx >= current_topic.pages|length %}
+                            {% set page_idx = 0 %}
+                        {% endif %}
+                        {% set page = current_topic.pages[page_idx] %}
+                        
+                        <div class="page-navigation">
+                            <h3 class="page-title">{{ page.title }}</h3>
+                            <div class="page-controls">
+                                <span class="page-counter">Page {{ page_idx + 1 }} of {{ current_topic.pages|length }}</span>
+                                <div class="page-buttons">
+                                    {% if page_idx > 0 %}
+                                    <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx-1) }}" class="btn btn-outline btn-sm">
+                                        <i class="fas fa-chevron-left"></i> Previous
+                                    </a>
+                                    {% endif %}
+                                    
+                                    {% if page_idx < current_topic.pages|length - 1 %}
+                                    <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx+1) }}" class="btn btn-primary btn-sm">
+                                        Next <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% for section in page.sections %}
+                            {% if section.type == 'text' %}
+                                <div class="content-section text-section">
+                                    {{ section.content|markdown }}
+                                </div>
+                            {% elif section.type == 'image' %}
+                                <div class="content-section image-section">
+                                    <img src="{{ section.content }}" alt="Learning material image">
+                                </div>
+                            {% elif section.type == 'video' %}
+                                <div class="content-section video-section">
+                                    <div class="video-container">
+                                        <iframe src="{{ section.content }}" frameborder="0" allowfullscreen></iframe>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <div class="page-navigation bottom">
+                            <div class="page-buttons">
+                                {% if page_idx > 0 %}
+                                <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx-1) }}" class="btn btn-outline">
+                                    <i class="fas fa-chevron-left"></i> Previous
+                                </a>
+                                {% endif %}
+                                
+                                {% if page_idx < current_topic.pages|length - 1 %}
+                                <a href="{{ url_for('learn', course_id=course_id, topic_id=current_topic.id, page=page_idx+1) }}" class="btn btn-primary">
+                                    Next <i class="fas fa-chevron-right"></i>
+                                </a>
+                                {% else %}
+                                <a href="#" id="complete-topic" data-course="{{ course_id }}" data-topic="{{ current_topic.id }}" class="btn btn-success">
+                                    Complete Topic <i class="fas fa-check"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if current_topic.quiz %}
+                            <div class="module-quiz">
+                                <h2>Topic Quiz</h2>
+                                <p>Test your knowledge on {{ current_topic.title }}</p>
+                                <a href="{{ url_for('quiz', course_id=course_id) }}" class="btn btn-primary">Take Quiz</a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p>No content available for this topic.</p>
+                    {% endif %}
+                {% else %}
+                    <h2>Course Description</h2>
+                    <p>{{ course.description }}</p>
+                    
+                    <h2>Topics</h2>
+                    <ul>
+                    {% for topic in course.topics %}
+                        <li>
+                            <h3>{{ topic.title }}</h3>
+                            <p>Pages: {{ topic.pages|length }}</p>
+                            {% if topic.quiz %}
+                            <p><a href="{{ url_for('quiz', course_id=course_id) }}" class="btn btn-primary btn-sm">Take Quiz</a></p>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="content-footer">
+            <div class="content-nav">
+                <a href="{{ url_for('course_detail', course_id=course_id) }}" class="btn btn-outline">
+                    <i class="fas fa-chevron-left"></i> Back to Course
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="learn-tools">
+        <div class="tools-header">
+            <h2>Learning Tools</h2>
+        </div>
+        
+        <div class="tools-list">
+            <a href="{{ url_for('journal', course_id=course_id) }}" class="tool-item">
+                <div class="tool-icon">
+                    <i class="fas fa-pen-alt"></i>
+                </div>
+                <div class="tool-info">
+                    <h3>Journal</h3>
+                    <p>Record your thoughts and reflections</p>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('chat', chat_type='academic', course_id=course_id) }}" class="tool-item">
+                <div class="tool-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="tool-info">
+                    <h3>Academic Support</h3>
+                    <p>Get help with course concepts</p>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('chat', chat_type='srl', course_id=course_id) }}" class="tool-item">
+                <div class="tool-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="tool-info">
+                    <h3>SRL Coach</h3>
+                    <p>Improve your learning strategies</p>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('swot', course_id=course_id) }}" class="tool-item">
+                <div class="tool-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div class="tool-info">
+                    <h3>SWOT Analysis</h3>
+                    <p>View your learning profile</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Function to update progress bar
+        function updateProgressBar(progress) {
+            const progressBar = document.querySelector('.progress-bar');
+            const progressText = document.querySelector('.progress-text');
+            
+            if (progressBar && progressText) {
+                const progressInt = Math.round(progress);
+                progressBar.className = `progress-bar progress-width-${progressInt}`;
+                progressText.textContent = `${progressInt}% Complete`;
+            }
+        }
+        
+        // Function to refresh progress from API
+        function refreshProgress() {
+            const courseId = document.querySelector('.learn-container').getAttribute('data-course-id');
+            if (!courseId) return;
+            
+            fetch(`/api/learning/get_progress?course_id=${courseId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateProgressBar(data.progress);
+                        
+                        // Update topic completion status in sidebar
+                        const completedTopics = data.completed_topics || [];
+                        document.querySelectorAll('.module-item').forEach(item => {
+                            const topicLink = item.querySelector('.module-link');
+                            if (!topicLink) return;
+                            
+                            const href = topicLink.getAttribute('href');
+                            const topicId = href.split('topic_id=')[1];
+                            
+                            if (completedTopics.includes(topicId)) {
+                                item.classList.add('completed');
+                                const icon = item.querySelector('.module-status i');
+                                if (icon) {
+                                    icon.className = 'fas fa-check-circle';
+                                }
+                            }
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error refreshing progress:', error);
+                });
+        }
+        
+        // Refresh progress when page loads
+        refreshProgress();
+        
+        // Handle Complete Topic button
+        const completeTopicBtn = document.getElementById('complete-topic');
+        if (completeTopicBtn) {
+            completeTopicBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const courseId = this.getAttribute('data-course');
+                const topicId = this.getAttribute('data-topic');
+                
+                // Mark topic as completed via API
+                fetch('/api/learning/mark_topic', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId,
+                        topic_id: topicId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update progress bar
+                        updateProgressBar(data.progress);
+                        
+                        // Show a success message
+                        const successMessage = document.createElement('div');
+                        successMessage.className = 'alert alert-success';
+                        successMessage.textContent = 'Topic completed successfully! Progress updated.';
+                        document.querySelector('.content-body').prepend(successMessage);
+                        
+                        // Redirect after a short delay to show the updated progress
+                        setTimeout(() => {
+                            window.location.href = `/course/${courseId}`;
+                        }, 1500);
+                    } else {
+                        alert('Failed to mark topic as completed: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while marking the topic as completed.');
+                });
+            });
+        }
+        
+        // Track page view time for progress tracking
+        let startTime = Date.now();
+        let pageMarked = false;
+        
+        // Function to mark page as completed
+        function markPageCompleted() {
+            if (pageMarked) return; // Prevent duplicate calls
+            
+            const courseId = document.querySelector('.learn-container').getAttribute('data-course-id');
+            const topicId = document.querySelector('.learn-container').getAttribute('data-topic-id');
+            const pageIdx = document.querySelector('.learn-container').getAttribute('data-page-idx');
+            
+            if (!courseId || !topicId || pageIdx === null) return;
+            
+            const duration = Math.floor((Date.now() - startTime) / 1000); // Convert to seconds
+            
+            // Only mark as completed if user spent at least 10 seconds on the page
+            if (duration < 10) return;
+            
+            // Mark page as completed via API
+            fetch('/api/learning/mark_page', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    course_id: courseId,
+                    topic_id: topicId,
+                    page_id: `page${topicId}-${pageIdx}`,
+                    duration_seconds: duration
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    pageMarked = true;
+                    
+                    // Update progress bar
+                    updateProgressBar(data.progress);
+                }
+            })
+            .catch(error => {
+                console.error('Error marking page as completed:', error);
+            });
+        }
+        
+        // Mark page as completed when user navigates away or after 60 seconds
+        window.addEventListener('beforeunload', markPageCompleted);
+        setTimeout(markPageCompleted, 60000); // Mark after 60 seconds of viewing
+        
+        // Add event listeners to navigation links to refresh progress
+        document.querySelectorAll('.module-link, .btn').forEach(link => {
+            link.addEventListener('click', function() {
+                // Mark the current page as completed before navigating
+                markPageCompleted();
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .learn-container {
+        display: grid;
+        grid-template-columns: 300px 1fr 250px;
+        gap: 0;
+        height: calc(100vh - 80px);
+        margin: -30px;
+        overflow: hidden;
+    }
+    
+    .learn-sidebar {
+        background-color: var(--background-light);
+        border-right: 1px solid var(--background-dark);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    
+    .course-info {
+        padding: 20px;
+        border-bottom: 1px solid var(--background-dark);
+    }
+    
+    .course-info h2 {
+        font-size: 1.3rem;
+        color: var(--secondary-color);
+        margin-bottom: 15px;
+    }
+    
+    .progress-container {
+        height: 8px;
+        background-color: var(--background-dark);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 5px;
+    }
+    
+    .progress-bar {
+        height: 100%;
+        background-color: var(--primary-color);
+        width: 0%;
+    }
+    
+    /* Progress width classes for 0-100% */
+    .progress-width-0 { width: 0%; }
+    .progress-width-1 { width: 1%; }
+    .progress-width-2 { width: 2%; }
+    .progress-width-3 { width: 3%; }
+    .progress-width-4 { width: 4%; }
+    .progress-width-5 { width: 5%; }
+    .progress-width-6 { width: 6%; }
+    .progress-width-7 { width: 7%; }
+    .progress-width-8 { width: 8%; }
+    .progress-width-9 { width: 9%; }
+    .progress-width-10 { width: 10%; }
+    .progress-width-11 { width: 11%; }
+    .progress-width-12 { width: 12%; }
+    .progress-width-13 { width: 13%; }
+    .progress-width-14 { width: 14%; }
+    .progress-width-15 { width: 15%; }
+    .progress-width-16 { width: 16%; }
+    .progress-width-17 { width: 17%; }
+    .progress-width-18 { width: 18%; }
+    .progress-width-19 { width: 19%; }
+    .progress-width-20 { width: 20%; }
+    .progress-width-21 { width: 21%; }
+    .progress-width-22 { width: 22%; }
+    .progress-width-23 { width: 23%; }
+    .progress-width-24 { width: 24%; }
+    .progress-width-25 { width: 25%; }
+    .progress-width-26 { width: 26%; }
+    .progress-width-27 { width: 27%; }
+    .progress-width-28 { width: 28%; }
+    .progress-width-29 { width: 29%; }
+    .progress-width-30 { width: 30%; }
+    .progress-width-31 { width: 31%; }
+    .progress-width-32 { width: 32%; }
+    .progress-width-33 { width: 33%; }
+    .progress-width-34 { width: 34%; }
+    .progress-width-35 { width: 35%; }
+    .progress-width-36 { width: 36%; }
+    .progress-width-37 { width: 37%; }
+    .progress-width-38 { width: 38%; }
+    .progress-width-39 { width: 39%; }
+    .progress-width-40 { width: 40%; }
+    .progress-width-41 { width: 41%; }
+    .progress-width-42 { width: 42%; }
+    .progress-width-43 { width: 43%; }
+    .progress-width-44 { width: 44%; }
+    .progress-width-45 { width: 45%; }
+    .progress-width-46 { width: 46%; }
+    .progress-width-47 { width: 47%; }
+    .progress-width-48 { width: 48%; }
+    .progress-width-49 { width: 49%; }
+    .progress-width-50 { width: 50%; }
+    .progress-width-51 { width: 51%; }
+    .progress-width-52 { width: 52%; }
+    .progress-width-53 { width: 53%; }
+    .progress-width-54 { width: 54%; }
+    .progress-width-55 { width: 55%; }
+    .progress-width-56 { width: 56%; }
+    .progress-width-57 { width: 57%; }
+    .progress-width-58 { width: 58%; }
+    .progress-width-59 { width: 59%; }
+    .progress-width-60 { width: 60%; }
+    .progress-width-61 { width: 61%; }
+    .progress-width-62 { width: 62%; }
+    .progress-width-63 { width: 63%; }
+    .progress-width-64 { width: 64%; }
+    .progress-width-65 { width: 65%; }
+    .progress-width-66 { width: 66%; }
+    .progress-width-67 { width: 67%; }
+    .progress-width-68 { width: 68%; }
+    .progress-width-69 { width: 69%; }
+    .progress-width-70 { width: 70%; }
+    .progress-width-71 { width: 71%; }
+    .progress-width-72 { width: 72%; }
+    .progress-width-73 { width: 73%; }
+    .progress-width-74 { width: 74%; }
+    .progress-width-75 { width: 75%; }
+    .progress-width-76 { width: 76%; }
+    .progress-width-77 { width: 77%; }
+    .progress-width-78 { width: 78%; }
+    .progress-width-79 { width: 79%; }
+    .progress-width-80 { width: 80%; }
+    .progress-width-81 { width: 81%; }
+    .progress-width-82 { width: 82%; }
+    .progress-width-83 { width: 83%; }
+    .progress-width-84 { width: 84%; }
+    .progress-width-85 { width: 85%; }
+    .progress-width-86 { width: 86%; }
+    .progress-width-87 { width: 87%; }
+    .progress-width-88 { width: 88%; }
+    .progress-width-89 { width: 89%; }
+    .progress-width-90 { width: 90%; }
+    .progress-width-91 { width: 91%; }
+    .progress-width-92 { width: 92%; }
+    .progress-width-93 { width: 93%; }
+    .progress-width-94 { width: 94%; }
+    .progress-width-95 { width: 95%; }
+    .progress-width-96 { width: 96%; }
+    .progress-width-97 { width: 97%; }
+    .progress-width-98 { width: 98%; }
+    .progress-width-99 { width: 99%; }
+    .progress-width-100 { width: 100%; }
+    
+    .progress-text {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        text-align: right;
+    }
+    
+    .module-list {
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+    
+    .module-item {
+        border-bottom: 1px solid var(--background-dark);
+    }
+    
+    .module-link {
+        display: flex;
+        padding: 15px 20px;
+        color: var(--text-color);
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+    }
+    
+    .module-link:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+    
+    .module-item.active .module-link {
+        background-color: rgba(var(--primary-color-rgb), 0.1);
+        border-left: 3px solid var(--primary-color);
+    }
+    
+    .module-item.completed .module-link {
+        color: var(--text-light);
+    }
+    
+    .module-status {
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .module-status i {
+        font-size: 1.2rem;
+    }
+    
+    .module-item.active .module-status i {
+        color: var(--primary-color);
+    }
+    
+    .module-item.completed .module-status i {
+        color: var(--success-color);
+    }
+    
+    .module-info h3 {
+        font-size: 1rem;
+        margin-bottom: 5px;
+    }
+    
+    .module-info p {
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+    
+    .sidebar-actions {
+        padding: 15px;
+        border-top: 1px solid var(--background-dark);
+    }
+    
+    .learn-content {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        padding: 30px;
+    }
+    
+    .content-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .content-header h1 {
+        font-size: 2.2rem;
+        color: var(--secondary-color);
+    }
+    
+    .content-nav {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .content-body {
+        flex-grow: 1;
+        margin-bottom: 30px;
+    }
+    
+    .module-content {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 40px;
+    }
+    
+    .module-content h2 {
+        font-size: 1.8rem;
+        color: var(--secondary-color);
+        margin: 30px 0 15px;
+    }
+    
+    .module-content h3 {
+        font-size: 1.5rem;
+        color: var(--secondary-color);
+        margin: 25px 0 15px;
+    }
+    
+    .module-content p {
+        margin-bottom: 20px;
+    }
+    
+    .module-content ul, 
+    .module-content ol {
+        margin-bottom: 20px;
+        padding-left: 25px;
+    }
+    
+    .module-content li {
+        margin-bottom: 10px;
+    }
+    
+    .module-content img {
+        max-width: 100%;
+        border-radius: 5px;
+        margin: 20px 0;
+    }
+    
+    .module-content blockquote {
+        border-left: 3px solid var(--primary-color);
+        padding: 15px 20px;
+        background-color: rgba(var(--primary-color-rgb), 0.1);
+        margin: 20px 0;
+        font-style: italic;
+    }
+    
+    .module-content code {
+        background-color: var(--background-dark);
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-family: monospace;
+    }
+    
+    .module-content pre {
+        background-color: var(--background-dark);
+        padding: 15px;
+        border-radius: 5px;
+        overflow-x: auto;
+        margin: 20px 0;
+    }
+    
+    .module-content pre code {
+        background-color: transparent;
+        padding: 0;
+    }
+    
+    .module-resources {
+        background-color: var(--background-light);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .module-resources h2 {
+        font-size: 1.5rem;
+        color: var(--secondary-color);
+        margin-bottom: 20px;
+    }
+    
+    .resource-list {
+        list-style-type: none;
+        padding: 0;
+    }
+    
+    .resource-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background-color: var(--background-color);
+        border-radius: 5px;
+        margin-bottom: 10px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .resource-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .resource-icon {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        margin-right: 15px;
+    }
+    
+    .resource-info {
+        flex-grow: 1;
+    }
+    
+    .resource-info h3 {
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+    
+    .resource-info p {
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+    
+    .resource-link {
+        color: var(--primary-color);
+        font-size: 1.2rem;
+    }
+    
+    .module-quiz {
+        background-color: rgba(var(--primary-color-rgb), 0.1);
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+    }
+    
+    .module-quiz h2 {
+        font-size: 1.5rem;
+        color: var(--secondary-color);
+        margin-bottom: 10px;
+    }
+    
+    .module-quiz p {
+        margin-bottom: 20px;
+    }
+    
+    .page-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--background-dark);
+    }
+    
+    .page-navigation.bottom {
+        margin-top: 40px;
+        margin-bottom: 40px;
+        padding-top: 20px;
+        padding-bottom: 0;
+        border-top: 1px solid var(--background-dark);
+        border-bottom: none;
+    }
+    
+    .page-title {
+        margin: 0;
+        font-size: 1.8rem;
+        color: var(--secondary-color);
+    }
+    
+    .page-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+    
+    .page-counter {
+        font-size: 0.9rem;
+        color: var(--text-light);
+        margin-bottom: 10px;
+    }
+    
+    .page-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .content-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        border-top: 1px solid var(--background-dark);
+    }
+    
+    .learn-tools {
+        background-color: var(--background-light);
+        border-left: 1px solid var(--background-dark);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    
+    .tools-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--background-dark);
+    }
+    
+    .tools-header h2 {
+        font-size: 1.3rem;
+        color: var(--secondary-color);
+        margin: 0;
+    }
+    
+    .tools-list {
+        padding: 15px;
+    }
+    
+    .tool-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background-color: var(--background-color);
+        border-radius: 8px;
+        margin-bottom: 15px;
+        text-decoration: none;
+        color: var(--text-color);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .tool-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tool-icon {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        margin-right: 15px;
+    }
+    
+    .tool-info h3 {
+        font-size: 1rem;
+        margin-bottom: 5px;
+    }
+    
+    .tool-info p {
+        font-size: 0.8rem;
+        color: var(--text-light);
+    }
+    
+    @media (max-width: 1200px) {
+        .learn-container {
+            grid-template-columns: 250px 1fr;
+        }
+        
+        .learn-tools {
+            display: none;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .learn-container {
+            grid-template-columns: 1fr;
+            height: auto;
+        }
+        
+        .learn-sidebar {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}

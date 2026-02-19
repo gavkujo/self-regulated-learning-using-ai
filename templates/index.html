@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Vision-Learning - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Welcome to <span>Vision-Learning</span></h1>
+            <p class="hero-subtitle">Empowering students through self-regulated learning</p>
+            <div class="hero-buttons">
+                {% if session.username %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Get Started</a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline">Create Account</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-image">
+            <i class="fas fa-book-open hero-icon"></i>
+        </div>
+    </div>
+</div>
+
+<div class="section features-section">
+    <div class="container">
+        <h2 class="section-title">Why Choose <span>Vision-Learning</span>?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Self-Regulated Learning</h3>
+                <p>Develop metacognitive skills through structured journaling and reflection activities.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Comprehensive Analytics</h3>
+                <p>Track your progress with detailed analytics and personalized insights.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>AI-Powered Coaching</h3>
+                <p>Get personalized guidance from our AI coaches specialized in academic support and self-regulated learning.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-book-reader"></i>
+                </div>
+                <h3>Interactive Learning</h3>
+                <p>Engage with course materials through interactive content and quizzes.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section how-it-works-section">
+    <div class="container">
+        <h2 class="section-title">How It <span>Works</span></h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Register & Enroll</h3>
+                    <p>Create an account and enroll in courses that interest you.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Learn & Practice</h3>
+                    <p>Access course materials, complete quizzes, and track your progress.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Reflect & Journal</h3>
+                    <p>Use the journaling tools to reflect on your learning process.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Get Insights</h3>
+                    <p>Receive personalized analytics and AI-powered coaching.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Transform Your Learning Experience?</h2>
+            <p>Join Vision-Learning today and take control of your educational journey.</p>
+            {% if session.username %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Now</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .hero-section {
+        padding: 80px 0;
+        background-color: var(--background-light);
+    }
+    
+    .hero-section .container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .hero-content {
+        flex: 1;
+        padding-right: 40px;
+    }
+    
+    .hero-title {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: var(--secondary-color);
+    }
+    
+    .hero-title span {
+        color: var(--primary-color);
+    }
+    
+    .hero-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 30px;
+        color: var(--text-light);
+    }
+    
+    .hero-buttons {
+        display: flex;
+        gap: 15px;
+    }
+    
+    .hero-image {
+        flex: 1;
+        text-align: center;
+    }
+    
+    .hero-image img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .hero-icon {
+        font-size: 16rem;
+        color: var(--primary-color);
+        filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.1));
+        animation: float 3s ease-in-out infinite;
+        display: inline-block;
+    }
+    
+    @keyframes float {
+        0% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-15px);
+        }
+        100% {
+            transform: translateY(0px);
+        }
+    }
+    
+    /* Features Section */
+    .features-section {
+        background-color: var(--background-color);
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+    }
+    
+    .feature-card {
+        background-color: var(--background-light);
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+    }
+    
+    .feature-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+        color: var(--secondary-color);
+    }
+    
+    /* How It Works Section */
+    .how-it-works-section {
+        background-color: var(--background-light);
+    }
+    
+    .steps {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    
+    .step {
+        flex: 1;
+        min-width: 200px;
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 30px;
+        padding: 0 15px;
+    }
+    
+    .step-number {
+        width: 40px;
+        height: 40px;
+        background-color: var(--primary-color);
+        color: var(--secondary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+    
+    .step-content h3 {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+        color: var(--secondary-color);
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background-color: var(--secondary-color);
+        color: var(--background-color);
+        padding: 80px 0;
+        text-align: center;
+    }
+    
+    .cta-content h2 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+    }
+    
+    .cta-content p {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-section .container {
+            flex-direction: column;
+        }
+        
+        .hero-content {
+            padding-right: 0;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .hero-buttons {
+            justify-content: center;
+        }
+        
+        .steps {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}

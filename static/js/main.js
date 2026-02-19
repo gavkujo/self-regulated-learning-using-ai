@@ -1,0 +1,669 @@
+// Vision-Learning - Main JavaScript
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Flash message close button
+    const closeButtons = document.querySelectorAll('.flash-message .close-btn');
+    closeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            this.parentElement.style.display = 'none';
+        });
+    });
+
+    // Journal tabs
+    const journalTabs = document.querySelectorAll('.journal-tab');
+    const journalContents = document.querySelectorAll('.journal-content');
+    
+    if (journalTabs.length > 0 && journalContents.length > 0) {
+        journalTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                journalTabs.forEach(t => t.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all content
+                journalContents.forEach(content => content.style.display = 'none');
+                
+                // Show corresponding content
+                const contentId = this.getAttribute('data-tab');
+                document.getElementById(contentId).style.display = 'block';
+            });
+        });
+    }
+
+    // Quiz functionality
+    const quizForm = document.getElementById('quiz-form');
+    if (quizForm) {
+        quizForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get selected answers
+            const answers = [];
+            const questions = document.querySelectorAll('.question-card');
+            
+            questions.forEach((question, index) => {
+                const selectedOption = question.querySelector('input[name="question' + index + '"]:checked');
+                if (selectedOption) {
+                    answers.push(parseInt(selectedOption.value));
+                } else {
+                    answers.push(null);
+                }
+            });
+            
+            // Check if all questions are answered
+            if (answers.includes(null)) {
+                alert('Please answer all questions before submitting.');
+                return;
+            }
+            
+            // Get quiz data
+            const courseId = quizForm.getAttribute('data-course-id');
+            const timestamp = quizForm.getAttribute('data-timestamp');
+            const correctAnswers = JSON.parse(quizForm.getAttribute('data-answers'));
+            
+            // Calculate score
+            let score = 0;
+            answers.forEach((answer, index) => {
+                if (answer === correctAnswers[index]) {
+                    score++;
+                }
+            });
+            
+            // Submit quiz results
+            submitQuizResults(courseId, timestamp, score, correctAnswers.length);
+        });
+    }
+
+    // Option selection highlighting
+    const optionLabels = document.querySelectorAll('.option-label');
+    if (optionLabels.length > 0) {
+        optionLabels.forEach(label => {
+            label.addEventListener('click', function() {
+                // Remove selected class from all options in the same question
+                const questionCard = this.closest('.question-card');
+                const options = questionCard.querySelectorAll('.option-label');
+                options.forEach(option => option.classList.remove('selected'));
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+            });
+        });
+    }
+
+    // Chat functionality
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatMessages = document.getElementById('chat-messages');
+    
+    if (chatForm && chatInput && chatMessages) {
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            // Clear input
+            chatInput.value = '';
+            
+            // Add user message to chat
+            addMessage('user', message);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Get chat data
+            const courseId = chatForm.getAttribute('data-course-id');
+            const chatType = chatForm.getAttribute('data-chat-type');
+            
+            // Send message to server
+            sendChatMessage(courseId, chatType, message);
+        });
+    }
+
+    // Learning page functionality
+    const topicLinks = document.querySelectorAll('.topic-link');
+    const pageLinks = document.querySelectorAll('.page-link');
+    const contentArea = document.getElementById('content-area');
+    
+    if (topicLinks.length > 0 && contentArea) {
+        topicLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all topic links
+                topicLinks.forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Get topic data
+                const topicId = this.getAttribute('data-topic-id');
+                const courseId = this.getAttribute('data-course-id');
+                
+                // Load topic content
+                loadTopicContent(courseId, topicId);
+            });
+        });
+    }
+
+    if (pageLinks.length > 0 && contentArea) {
+        pageLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Get page data
+                const pageId = this.getAttribute('data-page-id');
+                const topicId = this.getAttribute('data-topic-id');
+                const courseId = this.getAttribute('data-course-id');
+                
+                // Start timer for page
+                const startTime = new Date();
+                
+                // Load page content
+                loadPageContent(courseId, topicId, pageId, startTime);
+            });
+        });
+    }
+
+    // Next/Previous page navigation
+    const nextPageBtn = document.getElementById('next-page');
+    const prevPageBtn = document.getElementById('prev-page');
+    
+    if (nextPageBtn) {
+        nextPageBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Get current page data
+            const currentPage = document.querySelector('.page-content');
+            if (!currentPage) return;
+            
+            const pageId = currentPage.getAttribute('data-page-id');
+            const topicId = currentPage.getAttribute('data-topic-id');
+            const courseId = currentPage.getAttribute('data-course-id');
+            const nextPageId = currentPage.getAttribute('data-next-page');
+            
+            if (nextPageId) {
+                // Calculate time spent on current page
+                const endTime = new Date();
+                const startTime = new Date(currentPage.getAttribute('data-start-time'));
+                const timeSpent = Math.floor((endTime - startTime) / 1000); // in seconds
+                
+                // Mark current page as completed
+                markPageCompleted(courseId, topicId, pageId, timeSpent, function() {
+                    // Load next page
+                    loadPageContent(courseId, topicId, nextPageId, new Date());
+                });
+            } else {
+                // This is the last page of the topic
+                // Mark current page as completed
+                const endTime = new Date();
+                const startTime = new Date(currentPage.getAttribute('data-start-time'));
+                const timeSpent = Math.floor((endTime - startTime) / 1000); // in seconds
+                
+                markPageCompleted(courseId, topicId, pageId, timeSpent, function() {
+                    // Mark topic as completed
+                    markTopicCompleted(courseId, topicId, function() {
+                        // Show topic completion message
+                        showTopicCompletionMessage(courseId, topicId);
+                    });
+                });
+            }
+        });
+    }
+
+    if (prevPageBtn) {
+        prevPageBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Get current page data
+            const currentPage = document.querySelector('.page-content');
+            if (!currentPage) return;
+            
+            const topicId = currentPage.getAttribute('data-topic-id');
+            const courseId = currentPage.getAttribute('data-course-id');
+            const prevPageId = currentPage.getAttribute('data-prev-page');
+            
+            if (prevPageId) {
+                // Load previous page
+                loadPageContent(courseId, topicId, prevPageId, new Date());
+            }
+        });
+    }
+
+    // Journal entry form
+    const journalForm = document.getElementById('journal-form');
+    if (journalForm) {
+        journalForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const entryText = document.getElementById('journal-entry').value.trim();
+            if (!entryText) {
+                alert('Please enter your journal entry.');
+                return;
+            }
+            
+            // Get journal data
+            const courseId = journalForm.getAttribute('data-course-id');
+            const journalType = journalForm.getAttribute('data-journal-type');
+            
+            // Submit journal entry
+            submitJournalEntry(courseId, journalType, entryText);
+        });
+    }
+
+    // Course registration
+    const registerButtons = document.querySelectorAll('.register-course-btn');
+    if (registerButtons.length > 0) {
+        registerButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const courseId = this.getAttribute('data-course-id');
+                registerForCourse(courseId);
+            });
+        });
+    }
+
+    // Course unregistration
+    const unregisterButtons = document.querySelectorAll('.unregister-course-btn');
+    if (unregisterButtons.length > 0) {
+        unregisterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                if (confirm('Are you sure you want to unregister from this course?')) {
+                    const courseId = this.getAttribute('data-course-id');
+                    unregisterFromCourse(courseId);
+                }
+            });
+        });
+    }
+});
+
+// API Functions
+
+// Submit quiz results
+function submitQuizResults(courseId, timestamp, score, total) {
+    fetch('/api/quiz/submit', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            course_id: courseId,
+            timestamp: timestamp,
+            score: score,
+            total: total
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show results
+            document.getElementById('quiz-form').style.display = 'none';
+            
+            const resultsDiv = document.getElementById('quiz-results');
+            resultsDiv.innerHTML = `
+                <div class="card">
+                    <div class="card-header">Quiz Results</div>
+                    <div class="card-body">
+                        <h3>Your Score: ${score}/${total} (${Math.round(score/total*100)}%)</h3>
+                        <p>Thank you for completing the quiz!</p>
+                        <a href="/course/${courseId}" class="btn btn-primary">Back to Course</a>
+                    </div>
+                </div>
+            `;
+            resultsDiv.style.display = 'block';
+        } else {
+            alert('Failed to submit quiz results. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+
+// Send chat message
+function sendChatMessage(courseId, chatType, message) {
+    fetch('/api/chat/send', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            course_id: courseId,
+            chat_type: chatType,
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Add assistant response to chat
+            addMessage('assistant', data.response);
+            
+            // Scroll to bottom
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        } else {
+            alert('Failed to send message. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+
+// Add message to chat
+function addMessage(role, text) {
+    const chatMessages = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${role}`;
+    
+    // Create content div with proper formatting
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'message-content';
+    
+    // Format numbered lists (1. 2. 3. etc)
+    let formattedText = text.replace(/(\d+\.\s)/g, '<br>$1');
+    // Add paragraph breaks for readability
+    formattedText = formattedText.replace(/\n\n+/g, '</p><p>');
+    // Wrap in paragraph tags
+    formattedText = `<p>${formattedText}</p>`;
+    
+    contentDiv.innerHTML = formattedText;
+    messageDiv.appendChild(contentDiv);
+    
+    const timeDiv = document.createElement('div');
+    timeDiv.className = 'message-time';
+    const now = new Date();
+    timeDiv.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    messageDiv.appendChild(timeDiv);
+    chatMessages.appendChild(messageDiv);
+}
+
+// Load topic content
+function loadTopicContent(courseId, topicId) {
+    // Show loading indicator
+    const contentArea = document.getElementById('content-area');
+    contentArea.innerHTML = '<div class="loading">Loading topic content...</div>';
+    
+    // Fetch topic content
+    fetch(`/course/${courseId}/topic/${topicId}`)
+    .then(response => response.text())
+    .then(html => {
+        contentArea.innerHTML = html;
+        
+        // Add event listeners to page links
+        const pageLinks = contentArea.querySelectorAll('.page-link');
+        pageLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Get page data
+                const pageId = this.getAttribute('data-page-id');
+                
+                // Load page content
+                loadPageContent(courseId, topicId, pageId, new Date());
+            });
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        contentArea.innerHTML = '<div class="error">Failed to load topic content. Please try again.</div>';
+    });
+}
+
+// Load page content
+function loadPageContent(courseId, topicId, pageId, startTime) {
+    // Show loading indicator
+    const contentArea = document.getElementById('content-area');
+    contentArea.innerHTML = '<div class="loading">Loading page content...</div>';
+    
+    // Fetch page content
+    fetch(`/course/${courseId}/topic/${topicId}/page/${pageId}`)
+    .then(response => response.text())
+    .then(html => {
+        contentArea.innerHTML = html;
+        
+        // Set start time attribute
+        const pageContent = contentArea.querySelector('.page-content');
+        if (pageContent) {
+            pageContent.setAttribute('data-start-time', startTime.toISOString());
+        }
+        
+        // Add event listeners to next/prev buttons
+        const nextPageBtn = document.getElementById('next-page');
+        const prevPageBtn = document.getElementById('prev-page');
+        
+        if (nextPageBtn) {
+            nextPageBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Get current page data
+                const currentPage = document.querySelector('.page-content');
+                if (!currentPage) return;
+                
+                const pageId = currentPage.getAttribute('data-page-id');
+                const nextPageId = currentPage.getAttribute('data-next-page');
+                
+                if (nextPageId) {
+                    // Calculate time spent on current page
+                    const endTime = new Date();
+                    const startTime = new Date(currentPage.getAttribute('data-start-time'));
+                    const timeSpent = Math.floor((endTime - startTime) / 1000); // in seconds
+                    
+                    // Mark current page as completed
+                    markPageCompleted(courseId, topicId, pageId, timeSpent, function() {
+                        // Load next page
+                        loadPageContent(courseId, topicId, nextPageId, new Date());
+                    });
+                } else {
+                    // This is the last page of the topic
+                    // Mark current page as completed
+                    const endTime = new Date();
+                    const startTime = new Date(currentPage.getAttribute('data-start-time'));
+                    const timeSpent = Math.floor((endTime - startTime) / 1000); // in seconds
+                    
+                    markPageCompleted(courseId, topicId, pageId, timeSpent, function() {
+                        // Mark topic as completed
+                        markTopicCompleted(courseId, topicId, function() {
+                            // Show topic completion message
+                            showTopicCompletionMessage(courseId, topicId);
+                        });
+                    });
+                }
+            });
+        }
+        
+        if (prevPageBtn) {
+            prevPageBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Get current page data
+                const currentPage = document.querySelector('.page-content');
+                if (!currentPage) return;
+                
+                const prevPageId = currentPage.getAttribute('data-prev-page');
+                
+                if (prevPageId) {
+                    // Load previous page
+                    loadPageContent(courseId, topicId, prevPageId, new Date());
+                }
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        contentArea.innerHTML = '<div class="error">Failed to load page content. Please try again.</div>';
+    });
+}
+
+// Mark page as completed
+function markPageCompleted(courseId, topicId, pageId, durationSeconds, callback) {
+    fetch('/api/learning/mark_page', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            course_id: courseId,
+            topic_id: topicId,
+            page_id: pageId,
+            duration_seconds: durationSeconds
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update progress bar if exists
+            const progressBar = document.querySelector('.progress-bar');
+            const progressText = document.querySelector('.progress-text');
+            
+            if (progressBar && progressText) {
+                progressBar.style.width = `${data.progress}%`;
+                progressText.textContent = `${Math.round(data.progress)}%`;
+            }
+            
+            // Call callback function
+            if (callback) callback();
+        } else {
+            alert('Failed to mark page as completed. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+
+// Mark topic as completed
+function markTopicCompleted(courseId, topicId, callback) {
+    fetch('/api/learning/mark_topic', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            course_id: courseId,
+            topic_id: topicId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Call callback function
+            if (callback) callback();
+        } else {
+            alert('Failed to mark topic as completed. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+
+// Show topic completion message
+function showTopicCompletionMessage(courseId, topicId) {
+    const contentArea = document.getElementById('content-area');
+    contentArea.innerHTML = `
+        <div class="card">
+            <div class="card-header">Topic Completed!</div>
+            <div class="card-body">
+                <h3>Congratulations!</h3>
+                <p>You have completed this topic.</p>
+                <div class="topic-completion-actions">
+                    <a href="/course/${courseId}/quiz?topic=${topicId}" class="btn btn-primary">Take Quiz</a>
+                    <a href="/course/${courseId}" class="btn btn-secondary">Back to Course</a>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// Submit journal entry
+function submitJournalEntry(courseId, journalType, entryText) {
+    fetch('/api/journal/create', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            course_id: courseId,
+            journal_type: journalType,
+            entry_text: entryText
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Clear form
+            document.getElementById('journal-entry').value = '';
+            
+            // Show success message
+            alert('Journal entry saved successfully!');
+            
+            // Reload page to show new entry
+            window.location.reload();
+        } else {
+            alert('Failed to save journal entry. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+
+// Register for course
+function registerForCourse(courseId) {
+    fetch('/api/register_course', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            course_id: courseId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Successfully registered for the course!');
+            window.location.reload();
+        } else {
+            alert(data.message || 'Failed to register for the course. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+
+// Unregister from course
+function unregisterFromCourse(courseId) {
+    fetch('/api/unregister_course', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            course_id: courseId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Successfully unregistered from the course.');
+            window.location.reload();
+        } else {
+            alert(data.message || 'Failed to unregister from the course. Please try again.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}

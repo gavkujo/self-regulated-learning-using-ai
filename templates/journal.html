@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+
+{% block title %}Vision-Learning - Journal for {{ course.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Learning Journal: {{ course.name }}</h1>
+    <p class="page-subtitle">Track your learning journey through reflection and goal-setting</p>
+</div>
+
+<div class="journal-tabs">
+    <div class="journal-tab active" data-tab="forethought">Forethought</div>
+    <div class="journal-tab" data-tab="performance">Performance</div>
+    <div class="journal-tab" data-tab="reflection">Reflection</div>
+</div>
+
+<div class="journal-content-container">
+    <!-- Forethought Journal -->
+    <div id="forethought" class="journal-content" style="display: block;">
+        <div class="journal-description">
+            <h2>Forethought Phase</h2>
+            <p>Set your learning goals and plan your approach. What do you want to achieve? How will you accomplish it?</p>
+            <div class="journal-tips">
+                <h3>Tips for Effective Goal Setting:</h3>
+                <ul>
+                    <li>Be specific about what you want to learn</li>
+                    <li>Make your goals measurable</li>
+                    <li>Set realistic timeframes</li>
+                    <li>Connect goals to your broader learning objectives</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="journal-form-container">
+            <form id="forethought-form" class="journal-form" data-course-id="{{ course_id }}" data-journal-type="forethought">
+                <div class="form-group">
+                    <label for="forethought-entry" class="form-label">My Learning Goals and Plan:</label>
+                    <textarea id="forethought-entry" name="entry_text" class="form-control" rows="6" placeholder="What do I want to learn today? How will I approach this material? What strategies will I use?"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Save Entry</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="journal-entries">
+            <h3>Previous Entries</h3>
+            {% if forethought_entries %}
+                {% for entry in forethought_entries|reverse %}
+                <div class="journal-entry">
+                    <div class="journal-entry-header">
+                        <span class="journal-entry-date">{{ entry.timestamp }}</span>
+                        <span class="journal-entry-rating">Goal Specificity Score: {{ entry.rating }}/10</span>
+                    </div>
+                    <div class="journal-entry-text">{{ entry.text }}</div>
+                    <div class="journal-entry-suggestion">{{ entry.suggestion }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>No entries yet. Start by setting your learning goals above.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Performance Journal -->
+    <div id="performance" class="journal-content" style="display: none;">
+        <div class="journal-description">
+            <h2>Performance Phase</h2>
+            <p>Document your learning process as it happens. What are you doing? What challenges are you facing?</p>
+            <div class="journal-tips">
+                <h3>Tips for Performance Monitoring:</h3>
+                <ul>
+                    <li>Note specific concepts you're learning</li>
+                    <li>Track challenges and how you're addressing them</li>
+                    <li>Document any questions that arise</li>
+                    <li>Record your emotional state during learning</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="journal-form-container">
+            <form id="performance-form" class="journal-form" data-course-id="{{ course_id }}" data-journal-type="performance">
+                <div class="form-group">
+                    <label for="performance-entry" class="form-label">My Learning Process:</label>
+                    <textarea id="performance-entry" name="entry_text" class="form-control" rows="6" placeholder="What am I currently working on? What challenges am I facing? How am I feeling about the material?"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Save Entry</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="journal-entries">
+            <h3>Previous Entries</h3>
+            {% if performance_entries %}
+                {% for entry in performance_entries|reverse %}
+                <div class="journal-entry">
+                    <div class="journal-entry-header">
+                        <span class="journal-entry-date">{{ entry.timestamp }}</span>
+                        <span class="journal-entry-rating">Action Clarity Score: {{ entry.rating }}/10</span>
+                    </div>
+                    <div class="journal-entry-text">{{ entry.text }}</div>
+                    <div class="journal-entry-suggestion">{{ entry.suggestion }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>No entries yet. Document your learning process above.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Reflection Journal -->
+    <div id="reflection" class="journal-content" style="display: none;">
+        <div class="journal-description">
+            <h2>Reflection Phase</h2>
+            <p>Reflect on your learning experience. What did you learn? What worked well? What would you do differently?</p>
+            <div class="journal-tips">
+                <h3>Tips for Effective Reflection:</h3>
+                <ul>
+                    <li>Compare your outcomes to your initial goals</li>
+                    <li>Identify specific strategies that worked or didn't work</li>
+                    <li>Consider how you might apply what you've learned</li>
+                    <li>Plan adjustments for future learning sessions</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="journal-form-container">
+            <form id="reflection-form" class="journal-form" data-course-id="{{ course_id }}" data-journal-type="reflection">
+                <div class="form-group">
+                    <label for="reflection-entry" class="form-label">My Learning Reflection:</label>
+                    <textarea id="reflection-entry" name="entry_text" class="form-control" rows="6" placeholder="What did I learn today? How effective were my strategies? What would I do differently next time?"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Save Entry</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="journal-entries">
+            <h3>Previous Entries</h3>
+            {% if reflection_entries %}
+                {% for entry in reflection_entries|reverse %}
+                <div class="journal-entry">
+                    <div class="journal-entry-header">
+                        <span class="journal-entry-date">{{ entry.timestamp }}</span>
+                        <span class="journal-entry-rating">Reflection Depth Score: {{ entry.rating }}/10</span>
+                    </div>
+                    <div class="journal-entry-text">{{ entry.text }}</div>
+                    <div class="journal-entry-suggestion">{{ entry.suggestion }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>No entries yet. Reflect on your learning experience above.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+        font-size: 2.5rem;
+        color: var(--secondary-color);
+        margin-bottom: 10px;
+    }
+    
+    .page-subtitle {
+        font-size: 1.2rem;
+        color: var(--text-light);
+    }
+    
+    .journal-tabs {
+        display: flex;
+        margin-bottom: 30px;
+        border-bottom: 1px solid var(--background-dark);
+    }
+    
+    .journal-tab {
+        padding: 15px 30px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-color);
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    .journal-tab:hover {
+        color: var(--primary-color);
+    }
+    
+    .journal-tab.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+    }
+    
+    .journal-content {
+        margin-bottom: 40px;
+    }
+    
+    .journal-description {
+        margin-bottom: 30px;
+    }
+    
+    .journal-description h2 {
+        font-size: 1.8rem;
+        color: var(--secondary-color);
+        margin-bottom: 15px;
+    }
+    
+    .journal-description p {
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+    }
+    
+    .journal-tips {
+        background-color: rgba(255, 215, 0, 0.1);
+        border-left: 3px solid var(--primary-color);
+        padding: 15px 20px;
+        margin-bottom: 20px;
+    }
+    
+    .journal-tips h3 {
+        font-size: 1.2rem;
+        color: var(--secondary-color);
+        margin-bottom: 10px;
+    }
+    
+    .journal-tips ul {
+        list-style-type: disc;
+        padding-left: 20px;
+    }
+    
+    .journal-tips li {
+        margin-bottom: 5px;
+    }
+    
+    .journal-form-container {
+        background-color: var(--background-light);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .journal-entries h3 {
+        font-size: 1.5rem;
+        color: var(--secondary-color);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary-color);
+    }
+    
+    .empty-state {
+        background-color: var(--background-light);
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        color: var(--text-light);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Journal tabs functionality
+        const journalTabs = document.querySelectorAll('.journal-tab');
+        const journalContents = document.querySelectorAll('.journal-content');
+        
+        journalTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                journalTabs.forEach(t => t.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all content
+                journalContents.forEach(content => content.style.display = 'none');
+                
+                // Show corresponding content
+                const contentId = this.getAttribute('data-tab');
+                document.getElementById(contentId).style.display = 'block';
+            });
+        });
+        
+        // Journal form submission
+        const journalForms = document.querySelectorAll('.journal-form');
+        
+        journalForms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const courseId = this.getAttribute('data-course-id');
+                const journalType = this.getAttribute('data-journal-type');
+                const formId = this.id;
+                let entryText = '';
+                
+                // Get the correct textarea based on the form ID
+                if (formId === 'forethought-form') {
+                    entryText = document.getElementById('forethought-entry').value.trim();
+                } else if (formId === 'performance-form') {
+                    entryText = document.getElementById('performance-entry').value.trim();
+                } else if (formId === 'reflection-form') {
+                    entryText = document.getElementById('reflection-entry').value.trim();
+                }
+                
+                if (!entryText) {
+                    alert('Please enter your journal entry.');
+                    return;
+                }
+                
+                // Show loading state
+                const submitButton = this.querySelector('button[type="submit"]');
+                const originalButtonText = submitButton.textContent;
+                submitButton.textContent = 'Saving...';
+                submitButton.disabled = true;
+                
+                // Submit journal entry
+                fetch('/api/journal/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId,
+                        journal_type: journalType,
+                        entry_text: entryText
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Reset button
+                    submitButton.textContent = originalButtonText;
+                    submitButton.disabled = false;
+                    
+                    if (data.success) {
+                        // Clear form based on form ID
+                        if (formId === 'forethought-form') {
+                            document.getElementById('forethought-entry').value = '';
+                        } else if (formId === 'performance-form') {
+                            document.getElementById('performance-entry').value = '';
+                        } else if (formId === 'reflection-form') {
+                            document.getElementById('reflection-entry').value = '';
+                        }
+                        
+                        // Show success message
+                        alert('Journal entry saved successfully!');
+                        
+                        // Reload page to show new entry
+                        window.location.reload();
+                    } else {
+                        alert(data.message || 'Failed to save journal entry. Please try again.');
+                    }
+                })
+                .catch(error => {
+                    // Reset button
+                    submitButton.textContent = originalButtonText;
+                    submitButton.disabled = false;
+                    
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,302 @@
+{
+  "courseId": "sample-course",
+  "title": "Introduction to Self-Regulated Learning",
+  "description": "This course introduces the fundamental concepts of Self-Regulated Learning (SRL) and provides practical strategies for improving your learning effectiveness. You'll learn about the three phases of SRL: forethought, performance, and reflection, and how to apply them to your studies.",
+  "instructor": "Dr. Sarah Johnson",
+  "topics": [
+    {
+      "id": "topic1",
+      "title": "Understanding Self-Regulated Learning",
+      "pages": [
+        {
+          "id": "page1-1",
+          "title": "What is Self-Regulated Learning?",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# What is Self-Regulated Learning?\n\nSelf-regulated learning (SRL) refers to the process by which learners personally activate and sustain cognitions, affects, and behaviors that are systematically oriented toward the attainment of learning goals.\n\n## Key Components of SRL\n\nSRL involves three main phases:\n\n1. **Forethought Phase**: Planning, goal setting, and activating prior knowledge\n2. **Performance Phase**: Monitoring progress, using strategies, and maintaining motivation\n3. **Reflection Phase**: Evaluating outcomes and adjusting approaches for future learning\n\nResearch has consistently shown that students who effectively use self-regulated learning strategies achieve better academic outcomes and develop lifelong learning skills."
+            },
+            {
+              "type": "image",
+              "content": "https://www.researchgate.net/publication/338891245/figure/fig1/AS:857134044889088@1581526697516/Zimmermans-cyclical-model-of-self-regulated-learning.png"
+            },
+            {
+              "type": "text",
+              "content": "## Why is SRL Important?\n\nIn today's rapidly changing world, the ability to learn independently is more important than ever. Self-regulated learners are able to:\n\n- Set effective learning goals\n- Select appropriate strategies\n- Monitor their progress\n- Adapt their approaches when needed\n- Maintain motivation even when facing challenges\n\nThese skills are valuable not only in academic settings but also in professional contexts and lifelong learning endeavors."
+            }
+          ]
+        },
+        {
+          "id": "page1-2",
+          "title": "Theoretical Foundations",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Theoretical Foundations of SRL\n\nSelf-regulated learning draws from several theoretical traditions in psychology and education. Understanding these foundations helps us appreciate the depth and breadth of SRL research.\n\n## Social Cognitive Theory\n\nAlbert Bandura's social cognitive theory emphasizes the interaction between person, behavior, and environment. In this view, self-regulation involves:\n\n- **Self-observation**: Monitoring one's performance\n- **Self-judgment**: Comparing performance to standards\n- **Self-reaction**: Responding to performance outcomes\n\nThis perspective highlights the importance of self-efficacy—one's belief in their ability to succeed—in the self-regulation process."
+            },
+            {
+              "type": "video",
+              "content": "https://www.youtube.com/embed/S--qfhMqnug"
+            },
+            {
+              "type": "text",
+              "content": "## Information Processing Theory\n\nInformation processing models focus on how learners:\n\n- Attend to information\n- Encode it into memory\n- Retrieve it when needed\n- Monitor their cognitive processes\n\nFrom this perspective, self-regulation involves metacognition—thinking about one's thinking—and the strategic control of cognitive processes.\n\n## Vygotsky's Sociocultural Theory\n\nVygotsky emphasized the role of social interaction in developing self-regulation. Initially, regulation is provided by others (e.g., teachers, parents), but gradually learners internalize these processes and become self-regulated.\n\nThis theory highlights the importance of scaffolding and the zone of proximal development in developing self-regulatory skills."
+            }
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "quiz1",
+        "title": "Understanding SRL Quiz",
+        "questions": [
+          {
+            "question": "Which of the following is NOT one of the three main phases of self-regulated learning?",
+            "options": [
+              "Forethought Phase",
+              "Performance Phase",
+              "Engagement Phase",
+              "Reflection Phase"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "According to social cognitive theory, what is a key factor in self-regulation?",
+            "options": [
+              "Self-efficacy",
+              "Intelligence",
+              "Personality type",
+              "Genetic predisposition"
+            ],
+            "correctAnswer": 0
+          },
+          {
+            "question": "Which theoretical perspective emphasizes the role of social interaction in developing self-regulation?",
+            "options": [
+              "Information Processing Theory",
+              "Vygotsky's Sociocultural Theory",
+              "Behaviorism",
+              "Constructivism"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "What is metacognition?",
+            "options": [
+              "The ability to learn multiple subjects simultaneously",
+              "The process of setting learning goals",
+              "Thinking about one's thinking",
+              "The final stage of information processing"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "Which of the following is a characteristic of self-regulated learners?",
+            "options": [
+              "They rely primarily on external motivation",
+              "They avoid challenging tasks",
+              "They adapt their approaches when needed",
+              "They focus on performance goals rather than learning goals"
+            ],
+            "correctAnswer": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "topic2",
+      "title": "The Forethought Phase",
+      "pages": [
+        {
+          "id": "page2-1",
+          "title": "Goal Setting and Planning",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Goal Setting and Planning\n\nEffective goal setting is the foundation of successful self-regulated learning. In the forethought phase, learners establish what they want to achieve and how they plan to achieve it.\n\n## SMART Goals\n\nOne widely used framework for goal setting is the SMART criteria:\n\n- **Specific**: Clearly defined and unambiguous\n- **Measurable**: Include concrete criteria for measuring progress\n- **Achievable**: Realistic and attainable\n- **Relevant**: Aligned with broader objectives\n- **Time-bound**: With a defined timeline and deadline\n\nFor example, instead of setting a vague goal like \"study more,\" a SMART goal would be \"complete 20 practice problems for Chapter 3 by Thursday evening.\""
+            },
+            {
+              "type": "image",
+              "content": "https://www.corporatevision-news.com/wp-content/uploads/2020/09/SMART-Goals.jpg"
+            },
+            {
+              "type": "text",
+              "content": "## Strategic Planning\n\nOnce goals are established, effective learners develop strategic plans that include:\n\n1. **Task analysis**: Breaking down complex tasks into manageable steps\n2. **Resource identification**: Determining what materials, tools, or support will be needed\n3. **Time management**: Allocating sufficient time for each component of the task\n4. **Strategy selection**: Choosing appropriate learning strategies based on the task requirements\n\nResearch shows that students who engage in deliberate planning before beginning a learning task tend to be more efficient and effective in their learning efforts."
+            }
+          ]
+        },
+        {
+          "id": "page2-2",
+          "title": "Motivation and Self-Efficacy",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Motivation and Self-Efficacy\n\nMotivation and self-efficacy are critical components of the forethought phase that influence a learner's willingness to engage in and persist with learning tasks.\n\n## Types of Motivation\n\n### Intrinsic Motivation\nIntrinsic motivation comes from within—the personal satisfaction and enjoyment derived from learning. Intrinsically motivated learners:\n- Engage in learning for its own sake\n- Experience flow and enjoyment during learning\n- Tend to develop deeper understanding\n\n### Extrinsic Motivation\nExtrinsic motivation comes from external factors such as rewards, grades, or recognition. While extrinsic motivators can be effective, research suggests that intrinsic motivation leads to more sustained engagement and better learning outcomes in the long term."
+            },
+            {
+              "type": "video",
+              "content": "https://www.youtube.com/embed/3QWIxElEnc8"
+            },
+            {
+              "type": "text",
+              "content": "## Self-Efficacy\n\nSelf-efficacy refers to a person's belief in their ability to succeed in specific situations. In learning contexts, self-efficacy influences:\n\n- The challenges learners are willing to undertake\n- How much effort they invest\n- How persistent they are when facing difficulties\n- How resilient they are after setbacks\n\n### Building Self-Efficacy\n\nSelf-efficacy can be developed through:\n\n1. **Mastery experiences**: Successfully completing challenging tasks\n2. **Vicarious experiences**: Observing others succeed\n3. **Verbal persuasion**: Receiving encouragement and constructive feedback\n4. **Emotional states**: Managing anxiety and stress\n\nLearners with high self-efficacy tend to set more challenging goals, use more effective strategies, and achieve better outcomes."
+            }
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "quiz2",
+        "title": "Forethought Phase Quiz",
+        "questions": [
+          {
+            "question": "Which of the following is NOT one of the SMART criteria for goal setting?",
+            "options": [
+              "Specific",
+              "Meaningful",
+              "Achievable",
+              "Time-bound"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "What is self-efficacy?",
+            "options": [
+              "The ability to learn independently",
+              "Belief in one's ability to succeed in specific situations",
+              "The process of setting challenging goals",
+              "The tendency to attribute success to internal factors"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "Which of the following is an example of intrinsic motivation?",
+            "options": [
+              "Studying to get a good grade",
+              "Learning a topic because you find it fascinating",
+              "Completing assignments to avoid punishment",
+              "Participating in class to impress the teacher"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "According to research, which type of motivation tends to lead to more sustained engagement?",
+            "options": [
+              "Extrinsic motivation",
+              "Intrinsic motivation",
+              "Social motivation",
+              "Achievement motivation"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "Which of the following is NOT a way to build self-efficacy?",
+            "options": [
+              "Mastery experiences",
+              "Vicarious experiences",
+              "Avoiding challenging tasks",
+              "Verbal persuasion"
+            ],
+            "correctAnswer": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "topic3",
+      "title": "The Performance Phase",
+      "pages": [
+        {
+          "id": "page3-1",
+          "title": "Learning Strategies",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Learning Strategies\n\nDuring the performance phase, self-regulated learners employ various strategies to acquire, organize, and integrate new knowledge effectively.\n\n## Cognitive Strategies\n\nCognitive strategies are techniques that help learners process and manipulate information. Some effective cognitive strategies include:\n\n### Elaboration\nConnecting new information to existing knowledge through:\n- Creating analogies and metaphors\n- Explaining concepts in your own words\n- Applying concepts to real-world situations\n\n### Organization\nStructuring information to make it more meaningful and easier to remember:\n- Creating outlines and concept maps\n- Categorizing information\n- Identifying patterns and relationships"
+            },
+            {
+              "type": "image",
+              "content": "https://elearningindustry.com/wp-content/uploads/2020/11/learning-strategies-for-students.jpg"
+            },
+            {
+              "type": "text",
+              "content": "## Metacognitive Strategies\n\nMetacognitive strategies involve planning, monitoring, and evaluating one's learning processes:\n\n### Planning\n- Setting specific learning goals for a study session\n- Estimating time requirements\n- Selecting appropriate strategies\n\n### Monitoring\n- Tracking comprehension during reading\n- Identifying areas of confusion\n- Assessing progress toward goals\n\n### Evaluating\n- Checking answers against solutions\n- Assessing the effectiveness of strategies used\n- Identifying areas for improvement\n\nResearch shows that students who use metacognitive strategies effectively are better able to transfer their learning to new contexts and solve novel problems."
+            }
+          ]
+        },
+        {
+          "id": "page3-2",
+          "title": "Self-Monitoring and Focus",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Self-Monitoring and Focus\n\nMaintaining focus and monitoring one's attention are critical aspects of the performance phase of self-regulated learning.\n\n## Attention Management\n\nIn today's digital environment, managing attention is increasingly challenging. Effective strategies for maintaining focus include:\n\n### Environmental Control\n- Creating a dedicated study space\n- Minimizing distractions (e.g., silencing notifications)\n- Using tools like website blockers when necessary\n\n### Time Management Techniques\n- **Pomodoro Technique**: Working in focused 25-minute intervals with short breaks\n- **Time blocking**: Scheduling specific times for different tasks\n- **Task batching**: Grouping similar tasks together"
+            },
+            {
+              "type": "video",
+              "content": "https://www.youtube.com/embed/VfcKAWm6pMs"
+            },
+            {
+              "type": "text",
+              "content": "## Self-Monitoring\n\nSelf-monitoring involves tracking your performance and mental states during learning:\n\n### Performance Tracking\n- Recording time spent on tasks\n- Noting completion of planned activities\n- Tracking errors and misconceptions\n\n### Cognitive Monitoring\n- Recognizing when attention is drifting\n- Identifying emotional states that affect learning\n- Detecting confusion or lack of understanding\n\n### Strategies for Improving Self-Monitoring\n- Keeping a learning journal\n- Using checklists and progress trackers\n- Implementing regular self-quizzing\n- Setting up accountability systems\n\nResearch indicates that learners who effectively monitor their cognitive processes and learning behaviors tend to make better strategic adjustments and achieve better outcomes."
+            }
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "quiz3",
+        "title": "Performance Phase Quiz",
+        "questions": [
+          {
+            "question": "Which of the following is an example of an elaboration strategy?",
+            "options": [
+              "Creating a concept map",
+              "Explaining a concept in your own words",
+              "Using the Pomodoro Technique",
+              "Setting SMART goals"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "What is the primary purpose of metacognitive strategies?",
+            "options": [
+              "To increase motivation",
+              "To organize information",
+              "To plan, monitor, and evaluate learning processes",
+              "To manage the learning environment"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "Which time management technique involves working in focused intervals with short breaks?",
+            "options": [
+              "Time blocking",
+              "Task batching",
+              "Pomodoro Technique",
+              "Spaced repetition"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "Which of the following is NOT an aspect of self-monitoring?",
+            "options": [
+              "Tracking time spent on tasks",
+              "Setting learning goals",
+              "Recognizing when attention is drifting",
+              "Identifying emotional states that affect learning"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "According to research, what is a benefit of effective self-monitoring?",
+            "options": [
+              "Reduced need for planning",
+              "Better strategic adjustments",
+              "Elimination of the need for external feedback",
+              "Decreased cognitive load"
+            ],
+            "correctAnswer": 1
+          }
+        ]
+      }
+    }
+  ]
+}

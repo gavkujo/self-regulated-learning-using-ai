@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Vision-Learning - SWOT Analysis for {{ course.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>SWOT Analysis</h1>
+    <p class="page-subtitle">{{ course.name }}</p>
+</div>
+
+<div class="swot-description">
+    <p>This SWOT analysis is generated based on your learning activities, journal entries, quiz performance, and interactions with the course materials. Use this analysis to understand your learning patterns and develop strategies for improvement.</p>
+</div>
+
+<div class="swot-container">
+    <div class="swot-grid">
+        <div class="swot-box strengths">
+            <div class="swot-header">
+                <i class="fas fa-star"></i>
+                <h2>Strengths</h2>
+            </div>
+            <div class="swot-content">
+                {% if swot.strengths %}
+                <ul>
+                    {% for strength in swot.strengths %}
+                    <li>
+                        <div class="swot-item">
+                            <h3>{{ strength.title }}</h3>
+                            <p>{{ strength.description }}</p>
+                            {% if strength.evidence %}
+                            <div class="swot-evidence">
+                                <h4>Evidence:</h4>
+                                <p>{{ strength.evidence }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <p>Not enough data to determine strengths yet. Continue engaging with course materials to generate insights.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="swot-box weaknesses">
+            <div class="swot-header">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h2>Weaknesses</h2>
+            </div>
+            <div class="swot-content">
+                {% if swot.weaknesses %}
+                <ul>
+                    {% for weakness in swot.weaknesses %}
+                    <li>
+                        <div class="swot-item">
+                            <h3>{{ weakness.title }}</h3>
+                            <p>{{ weakness.description }}</p>
+                            {% if weakness.evidence %}
+                            <div class="swot-evidence">
+                                <h4>Evidence:</h4>
+                                <p>{{ weakness.evidence }}</p>
+                            </div>
+                            {% endif %}
+                            {% if weakness.suggestions %}
+                            <div class="swot-suggestions">
+                                <h4>Suggestions:</h4>
+                                <ul>
+                                    {% for suggestion in weakness.suggestions %}
+                                    <li>{{ suggestion }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <p>Not enough data to determine weaknesses yet. Continue engaging with course materials to generate insights.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="swot-box opportunities">
+            <div class="swot-header">
+                <i class="fas fa-lightbulb"></i>
+                <h2>Opportunities</h2>
+            </div>
+            <div class="swot-content">
+                {% if swot.opportunities %}
+                <ul>
+                    {% for opportunity in swot.opportunities %}
+                    <li>
+                        <div class="swot-item">
+                            <h3>{{ opportunity.title }}</h3>
+                            <p>{{ opportunity.description }}</p>
+                            {% if opportunity.actions %}
+                            <div class="swot-actions">
+                                <h4>Recommended Actions:</h4>
+                                <ul>
+                                    {% for action in opportunity.actions %}
+                                    <li>{{ action }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <p>Not enough data to determine opportunities yet. Continue engaging with course materials to generate insights.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="swot-box threats">
+            <div class="swot-header">
+                <i class="fas fa-shield-alt"></i>
+                <h2>Threats</h2>
+            </div>
+            <div class="swot-content">
+                {% if swot.threats %}
+                <ul>
+                    {% for threat in swot.threats %}
+                    <li>
+                        <div class="swot-item">
+                            <h3>{{ threat.title }}</h3>
+                            <p>{{ threat.description }}</p>
+                            {% if threat.mitigation %}
+                            <div class="swot-mitigation">
+                                <h4>Mitigation Strategies:</h4>
+                                <ul>
+                                    {% for strategy in threat.mitigation %}
+                                    <li>{{ strategy }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">
+                    <p>Not enough data to determine threats yet. Continue engaging with course materials to generate insights.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="swot-actions">
+    <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-outline">Back to Course</a>
+    <a href="{{ url_for('chat', chat_type='srl', course_id=course.id) }}" class="btn btn-primary">Discuss with SRL Coach</a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 20px;
+    }
+    
+    .page-header h1 {
+        font-size: 2.5rem;
+        color: var(--secondary-color);
+        margin-bottom: 5px;
+    }
+    
+    .page-subtitle {
+        font-size: 1.2rem;
+        color: var(--text-light);
+        font-style: italic;
+    }
+    
+    .swot-description {
+        margin-bottom: 30px;
+    }
+    
+    .swot-description p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+    
+    .swot-container {
+        margin-bottom: 40px;
+    }
+    
+    .swot-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, auto);
+        gap: 25px;
+    }
+    
+    .swot-box {
+        background-color: var(--background-light);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .swot-header {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        color: white;
+    }
+    
+    .swot-header i {
+        font-size: 1.5rem;
+        margin-right: 15px;
+    }
+    
+    .swot-header h2 {
+        font-size: 1.5rem;
+        margin: 0;
+    }
+    
+    .strengths .swot-header {
+        background-color: #28a745;
+    }
+    
+    .weaknesses .swot-header {
+        background-color: #dc3545;
+    }
+    
+    .opportunities .swot-header {
+        background-color: #17a2b8;
+    }
+    
+    .threats .swot-header {
+        background-color: #ffc107;
+        color: #343a40;
+    }
+    
+    .swot-content {
+        padding: 20px;
+    }
+    
+    .swot-content ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .swot-content ul li {
+        margin-bottom: 20px;
+    }
+    
+    .swot-content ul li:last-child {
+        margin-bottom: 0;
+    }
+    
+    .swot-item h3 {
+        font-size: 1.2rem;
+        color: var(--secondary-color);
+        margin-bottom: 10px;
+    }
+    
+    .swot-item p {
+        margin-bottom: 15px;
+    }
+    
+    .swot-evidence,
+    .swot-suggestions,
+    .swot-actions,
+    .swot-mitigation {
+        background-color: rgba(255, 255, 255, 0.5);
+        border-radius: 5px;
+        padding: 10px 15px;
+        margin-top: 10px;
+    }
+    
+    .swot-evidence h4,
+    .swot-suggestions h4,
+    .swot-actions h4,
+    .swot-mitigation h4 {
+        font-size: 1rem;
+        margin-bottom: 5px;
+        color: var(--secondary-color);
+    }
+    
+    .swot-suggestions ul,
+    .swot-actions ul,
+    .swot-mitigation ul {
+        list-style-type: disc;
+        padding-left: 20px;
+    }
+    
+    .swot-suggestions li,
+    .swot-actions li,
+    .swot-mitigation li {
+        margin-bottom: 5px;
+    }
+    
+    .empty-state {
+        padding: 20px;
+        text-align: center;
+        color: var(--text-light);
+    }
+    
+    .swot-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    @media (max-width: 992px) {
+        .swot-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

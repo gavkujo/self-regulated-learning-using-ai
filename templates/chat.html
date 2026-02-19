@@ -1,0 +1,567 @@
+{% extends "chat_base.html" %}
+
+{% block title %}Vision-Learning - {{ chat_type|capitalize }} Support{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-sidebar">
+        <div class="chat-info">
+            <h2>{{ chat_type|capitalize }} Support</h2>
+            <p class="course-name">{{ course.name }}</p>
+        </div>
+        
+        <div class="chat-help">
+            <h3>How to use this chat</h3>
+            {% if chat_type == 'academic' %}
+            <p>Ask questions about course concepts, request explanations, or get help with specific topics.</p>
+            <div class="example-prompts">
+                <h4>Example questions:</h4>
+                <ul>
+                    <li>"Can you explain the concept of [topic]?"</li>
+                    <li>"I'm struggling with [concept]. Can you help me understand it?"</li>
+                    <li>"What's the difference between [concept A] and [concept B]?"</li>
+                    <li>"Can you provide an example of [topic] in practice?"</li>
+                </ul>
+            </div>
+            {% else %}
+            <p>Get guidance on self-regulated learning strategies, study techniques, and learning approaches.</p>
+            <div class="example-prompts">
+                <h4>Example questions:</h4>
+                <ul>
+                    <li>"How can I improve my focus during study sessions?"</li>
+                    <li>"What strategies can help me better remember [topic]?"</li>
+                    <li>"I'm feeling overwhelmed by the material. How can I break it down?"</li>
+                    <li>"How can I set more effective learning goals?"</li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="chat-actions">
+            <button id="new-chat-btn" class="btn btn-outline btn-block">New Chat</button>
+            <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-outline btn-block">Back to Course</a>
+        </div>
+    </div>
+    
+    <div class="chat-main">
+        <div class="chat-header">
+            <h3>
+                {% if chat_type == 'academic' %}
+                Academic Support Assistant
+                {% else %}
+                Self-Regulated Learning Coach
+                {% endif %}
+            </h3>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="message assistant-message">
+                <div class="message-content">
+                    {% if chat_type == 'academic' %}
+                    <p>Hello! I'm your Academic Support Assistant for {{ course.name }}. I'm here to help you understand course concepts, explain topics, and answer your questions about the material. What would you like help with today?</p>
+                    {% else %}
+                    <p>Hello! I'm your Self-Regulated Learning Coach for {{ course.name }}. I'm here to help you develop effective learning strategies, set goals, monitor your progress, and reflect on your learning. How can I support your learning journey today?</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% for message in chat_history %}
+            <div class="message {{ 'user-message' if message.sender == 'user' else 'assistant-message' }}">
+                <div class="message-content">
+                    {{ message.content|safe }}
+                </div>
+                <div class="message-time">{{ message.timestamp }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="chat-input">
+            <form id="chat-form" data-course-id="{{ course.id }}" data-chat-type="{{ chat_type }}">
+                <div class="input-group">
+                    <textarea id="user-input" class="form-control" placeholder="Type your message here..." rows="2"></textarea>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 0;
+        height: calc(100vh - 100px); /* Even more reduced height */
+        margin: -10px; /* Match the padding of chat-page-main */
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .chat-sidebar {
+        background-color: var(--background-light);
+        padding: 20px;
+        border-right: 1px solid var(--background-dark);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto; /* Allow scrolling if content is too tall */
+        max-height: 100%; /* Ensure it doesn't exceed container height */
+    }
+    
+    .chat-info {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--background-dark);
+    }
+    
+    .chat-info h2 {
+        font-size: 1.5rem;
+        color: var(--secondary-color);
+        margin-bottom: 5px;
+    }
+    
+    .course-name {
+        font-size: 1rem;
+        color: var(--text-light);
+        font-style: italic;
+    }
+    
+    .chat-help {
+        margin-bottom: 20px;
+        flex-grow: 1;
+    }
+    
+    .chat-help h3 {
+        font-size: 1.2rem;
+        color: var(--secondary-color);
+        margin-bottom: 10px;
+    }
+    
+    .example-prompts {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+    
+    .example-prompts h4 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+        color: var(--secondary-color);
+    }
+    
+    .example-prompts ul {
+        list-style-type: disc;
+        padding-left: 20px;
+    }
+    
+    .example-prompts li {
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        color: var(--text-color);
+        cursor: pointer;
+    }
+    
+    .example-prompts li:hover {
+        color: var(--primary-color);
+    }
+    
+    .chat-actions {
+        margin-top: auto;
+        padding-top: 15px;
+        padding-bottom: 5px;
+    }
+    
+    .chat-actions .btn {
+        margin-bottom: 10px;
+    }
+    
+    .chat-main {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden; /* Prevent overall scrolling */
+        position: relative;
+        padding-bottom: 80px; /* Add padding to account for fixed chat input */
+    }
+    
+    .chat-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--background-dark);
+        background-color: var(--background-color);
+    }
+    
+    .chat-header h3 {
+        font-size: 1.3rem;
+        color: var(--secondary-color);
+        margin: 0;
+    }
+    
+    .chat-messages {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        height: 0; /* This forces the container to respect the flex layout */
+        min-height: 0; /* Needed for Firefox */
+        padding-bottom: 30px; /* Extra padding at bottom to ensure messages don't get cut off */
+    }
+    
+    .message {
+        display: flex;
+        flex-direction: column;
+        max-width: 80%;
+    }
+    
+    .user-message {
+        align-self: flex-end;
+    }
+    
+    .assistant-message {
+        align-self: flex-start;
+    }
+    
+    .message-content {
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-size: 1rem;
+        line-height: 1.6;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .user-message .message-content {
+        background-color: var(--primary-color);
+        color: var(--secondary-color);
+        border-bottom-right-radius: 4px;
+        font-weight: 500;
+    }
+    
+    .assistant-message .message-content {
+        background-color: var(--background-light);
+        color: var(--text-color);
+        border-bottom-left-radius: 4px;
+        border-left: 3px solid var(--primary-color);
+    }
+    
+    .message-time {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 5px;
+        align-self: flex-end;
+    }
+    
+    .chat-input {
+        padding: 15px 20px;
+        border-top: 1px solid var(--background-dark);
+        background-color: var(--background-color);
+        position: fixed; /* Changed to fixed positioning */
+        bottom: 0;
+        left: 300px; /* Match the width of the sidebar */
+        right: 0;
+        z-index: 100; /* Higher z-index to ensure it's above everything */
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    .input-group {
+        display: flex;
+        gap: 10px;
+        background-color: var(--background-light);
+        border-radius: 24px;
+        padding: 5px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .input-group textarea {
+        resize: none;
+        border-radius: 20px;
+        padding: 12px 15px;
+        border: none;
+        background-color: transparent;
+        flex-grow: 1;
+    }
+    
+    .input-group textarea:focus {
+        outline: none;
+        box-shadow: none;
+    }
+    
+    .input-group button {
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        align-self: flex-end;
+        margin-right: 5px;
+        transition: transform 0.2s ease;
+    }
+    
+    .input-group button:hover {
+        transform: scale(1.05);
+    }
+    
+    /* Loading animation */
+    .loading-dots {
+        display: inline-block;
+    }
+    
+    .loading-dots span {
+        animation: loadingDots 1.4s infinite;
+        opacity: 0;
+        display: inline-block;
+    }
+    
+    .loading-dots span:nth-child(1) {
+        animation-delay: 0s;
+    }
+    
+    .loading-dots span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    
+    .loading-dots span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+    
+    @keyframes loadingDots {
+        0% {
+            opacity: 0;
+        }
+        50% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+    
+    @media (max-width: 992px) {
+        .chat-container {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+            height: calc(100vh - 90px); /* Adjusted for mobile without footer */
+            margin: -10px;
+        }
+        
+        .chat-sidebar {
+            border-right: none;
+            border-bottom: 1px solid var(--background-dark);
+            padding: 15px 15px 25px 15px; /* More padding at bottom */
+            max-height: 30vh; /* Further increased height to fit buttons */
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-actions {
+            margin-top: 15px; /* Ensure space above buttons */
+            padding-bottom: 10px; /* Extra padding below buttons */
+        }
+        
+        .chat-help {
+            display: none;
+        }
+        
+        .chat-input {
+            padding: 10px;
+            left: 0; /* Full width on mobile */
+            bottom: 0; /* Ensure it's at the bottom */
+            width: 100%; /* Full width */
+            position: fixed; /* Keep fixed positioning */
+        }
+        
+        .chat-main {
+            padding-bottom: 70px; /* Reduced padding for mobile */
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .chat-container {
+            margin: -10px;
+            height: calc(100vh - 60px); /* Further adjusted for very small screens */
+        }
+        
+        .chat-header {
+            padding: 10px;
+        }
+        
+        .chat-messages {
+            padding: 10px;
+        }
+        
+        .chat-input {
+            padding: 8px;
+        }
+        
+        .input-group {
+            padding: 3px;
+        }
+        
+        .input-group textarea {
+            padding: 8px 10px;
+        }
+        
+        .input-group button {
+            width: 38px;
+            height: 38px;
+        }
+        
+        .chat-main {
+            padding-bottom: 60px; /* Even less padding for very small screens */
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const examplePrompts = document.querySelectorAll('.example-prompts li');
+        
+        // Scroll to bottom of chat
+        function scrollToBottom() {
+            // Force a reflow to ensure scrollHeight is accurate
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 0);
+        }
+        
+        // Initial scroll to bottom
+        scrollToBottom();
+        
+        // Also scroll to bottom when window is resized
+        window.addEventListener('resize', scrollToBottom);
+        
+        // Handle form submission
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Clear input
+            userInput.value = '';
+            
+            // Send message to server (this would be implemented with AJAX)
+            sendMessage(message);
+        });
+        
+        // Handle keyboard shortcuts
+        userInput.addEventListener('keydown', function(e) {
+            // Submit on Enter (but not with Shift+Enter which should create a new line)
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+        
+        // Example prompts click handler
+        examplePrompts.forEach(prompt => {
+            prompt.addEventListener('click', function() {
+                userInput.value = this.textContent;
+                userInput.focus();
+            });
+        });
+        
+        // New chat button handler
+        document.getElementById('new-chat-btn').addEventListener('click', function() {
+            // Clear all messages except the first one (welcome message)
+            while (chatMessages.children.length > 1) {
+                chatMessages.removeChild(chatMessages.lastChild);
+            }
+            
+            // Focus on the input
+            userInput.focus();
+        });
+        
+        // Add message to chat
+        function addMessage(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            // Format numbered lists (1. 2. 3. etc)
+            let formattedContent = content.replace(/(\d+\.\s)/g, '<br>$1');
+            // Add paragraph breaks for readability
+            formattedContent = formattedContent.replace(/\n\n+/g, '</p><p>');
+            // Wrap in paragraph tags
+            formattedContent = `<p>${formattedContent}</p>`;
+            
+            contentDiv.innerHTML = formattedContent;
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            const now = new Date();
+            timeDiv.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(timeDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        // Send message to server
+        function sendMessage(message) {
+            const courseId = chatForm.getAttribute('data-course-id');
+            const chatType = chatForm.getAttribute('data-chat-type');
+            
+            // Show loading indicator
+            const loadingMessage = document.createElement('div');
+            loadingMessage.className = 'message assistant-message loading';
+            loadingMessage.innerHTML = '<div class="message-content"><p>Thinking<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></p></div>';
+            chatMessages.appendChild(loadingMessage);
+            scrollToBottom();
+            
+            // Make API call to send message
+            fetch('/api/chat/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: message,
+                    course_id: courseId,
+                    chat_type: chatType
+                }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove loading indicator
+                chatMessages.removeChild(loadingMessage);
+                
+                if (data.success) {
+                    // Add assistant response to chat
+                    addMessage(data.response, 'assistant');
+                } else {
+                    // Show error message
+                    addMessage("Sorry, I couldn't process your request. Please try again.", 'assistant');
+                }
+            })
+            .catch(error => {
+                // Remove loading indicator
+                chatMessages.removeChild(loadingMessage);
+                
+                // Show error message
+                console.error('Error:', error);
+                addMessage("Sorry, an error occurred. Please try again.", 'assistant');
+            });
+        }
+    });
+</script>
+{% endblock %}

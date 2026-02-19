@@ -1,0 +1,204 @@
+{
+  "courseId": "CS101",
+  "title": "Introduction to Programming",
+  "description": "Fundamentals of programming with Python",
+  "instructor": "Dr. Johnson",
+  "topics": [
+    {
+      "id": "topic1",
+      "title": "Variables and Data Types",
+      "pages": [
+        {
+          "id": "page1-1",
+          "title": "Introduction to Variables",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Introduction to Variables\n\nVariables are fundamental building blocks in programming. They allow us to store and manipulate data in our programs.\n\n## What is a Variable?\n\nA variable is a named storage location in a computer's memory that holds a value. You can think of a variable as a container that holds data which can be changed during program execution.\n\nIn Python, creating a variable is simple:\n\n```python\nname = \"John\"\nage = 25\nheight = 1.75\n```\n\nIn this example, we've created three variables: `name`, `age`, and `height`, each storing different types of data."
+            },
+            {
+              "type": "image",
+              "content": "https://www.tutorialspoint.com/python/images/python_variables.jpg"
+            },
+            {
+              "type": "text",
+              "content": "## Variable Naming Rules\n\nWhen naming variables in Python, you must follow these rules:\n\n1. Variable names can contain letters, numbers, and underscores\n2. Variable names must start with a letter or underscore\n3. Variable names cannot start with a number\n4. Variable names are case-sensitive (age, Age, and AGE are three different variables)\n5. Variable names cannot be Python keywords (like `if`, `for`, `while`, etc.)\n\nFollowing good naming conventions makes your code more readable and maintainable. Use descriptive names that indicate what the variable represents."
+            }
+          ]
+        },
+        {
+          "id": "page1-2",
+          "title": "Data Types in Python",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Data Types in Python\n\nPython has several built-in data types that are used to define the operations possible on variables and the storage method for each type.\n\n## Numeric Types\n\n1. **Integers (int)**: Whole numbers without a decimal point\n   ```python\n   x = 5\n   ```\n\n2. **Floating-point numbers (float)**: Numbers with a decimal point\n   ```python\n   y = 3.14\n   ```\n\n3. **Complex numbers (complex)**: Numbers with a real and imaginary part\n   ```python\n   z = 2 + 3j\n   ```"
+            },
+            {
+              "type": "video",
+              "content": "https://www.youtube.com/embed/gCCVsvgR2KU"
+            },
+            {
+              "type": "text",
+              "content": "## Sequence Types\n\n1. **Strings (str)**: Ordered sequence of characters\n   ```python\n   name = \"Python\"\n   ```\n\n2. **Lists (list)**: Ordered collection of items that can be of different types\n   ```python\n   fruits = [\"apple\", \"banana\", \"cherry\"]\n   ```\n\n3. **Tuples (tuple)**: Ordered, immutable collection of items\n   ```python\n   coordinates = (10, 20)\n   ```\n\n## Mapping Type\n\n**Dictionaries (dict)**: Unordered collection of key-value pairs\n```python\nperson = {\"name\": \"John\", \"age\": 30, \"city\": \"New York\"}\n```\n\n## Set Types\n\n1. **Sets (set)**: Unordered collection of unique items\n   ```python\n   unique_numbers = {1, 2, 3, 4, 5}\n   ```\n\n2. **Frozen sets (frozenset)**: Immutable version of a set\n   ```python\n   immutable_set = frozenset([1, 2, 3])\n   ```\n\n## Boolean Type\n\n**Boolean (bool)**: Represents True or False values\n```python\nis_active = True\nis_completed = False\n```\n\n## None Type\n\n**None**: Represents the absence of a value\n```python\nresult = None\n```\n\nUnderstanding these data types is essential for effective programming in Python."
+            }
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "quiz1",
+        "title": "Variables and Data Types Quiz",
+        "questions": [
+          {
+            "question": "Which of the following is NOT a valid variable name in Python?",
+            "options": [
+              "my_var",
+              "_count",
+              "2names",
+              "userName"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "What data type would the expression 5 + 3.0 result in?",
+            "options": [
+              "int",
+              "float",
+              "str",
+              "bool"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "Which of the following is an immutable data type in Python?",
+            "options": [
+              "list",
+              "dictionary",
+              "set",
+              "tuple"
+            ],
+            "correctAnswer": 3
+          },
+          {
+            "question": "What will be the output of print(type(\"123\"))?",
+            "options": [
+              "<class 'int'>",
+              "<class 'str'>",
+              "<class 'float'>",
+              "<class 'bool'>"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "Which data structure in Python uses key-value pairs?",
+            "options": [
+              "List",
+              "Tuple",
+              "Dictionary",
+              "Set"
+            ],
+            "correctAnswer": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "topic2",
+      "title": "Functions",
+      "pages": [
+        {
+          "id": "page2-1",
+          "title": "Introduction to Functions",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Introduction to Functions\n\nFunctions are reusable blocks of code that perform a specific task. They help organize code, make it more readable, and reduce repetition.\n\n## Defining a Function\n\nIn Python, you define a function using the `def` keyword, followed by the function name and parentheses. Any parameters go inside the parentheses.\n\n```python\ndef greet(name):\n    \"\"\"This function greets the person passed in as a parameter\"\"\"\n    print(f\"Hello, {name}!\")\n\n# Function call\ngreet(\"Alice\")\n```\n\nIn this example, we've defined a function called `greet` that takes one parameter, `name`. The function prints a greeting message with the provided name."
+            },
+            {
+              "type": "image",
+              "content": "https://www.learnpython.org/static/img/functions.png"
+            },
+            {
+              "type": "text",
+              "content": "## Function Parameters and Return Values\n\nFunctions can take parameters (inputs) and return values (outputs).\n\n```python\ndef add_numbers(a, b):\n    \"\"\"This function adds two numbers and returns the result\"\"\"\n    sum = a + b\n    return sum\n\n# Function call with return value\nresult = add_numbers(5, 3)\nprint(f\"The sum is {result}\")\n```\n\nIn this example, the function `add_numbers` takes two parameters, adds them together, and returns the result. The return value is then stored in the variable `result`.\n\n## Function Docstrings\n\nNotice the triple-quoted strings in the examples above. These are called docstrings and are used to document what the function does. Good documentation makes your code more understandable to others (and to yourself when you revisit it later)."
+            }
+          ]
+        },
+        {
+          "id": "page2-2",
+          "title": "Advanced Function Concepts",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Advanced Function Concepts\n\nPython offers several advanced features for working with functions that make them even more powerful and flexible.\n\n## Default Parameters\n\nYou can assign default values to parameters, which will be used if no argument is provided for that parameter.\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    \"\"\"Greet someone with a customizable greeting\"\"\"\n    print(f\"{greeting}, {name}!\")\n\n# Using default greeting\ngreet(\"Bob\")\n\n# Providing a custom greeting\ngreet(\"Alice\", \"Good morning\")\n```\n\nIn this example, if no value is provided for `greeting`, it defaults to \"Hello\"."
+            },
+            {
+              "type": "video",
+              "content": "https://www.youtube.com/embed/9Os0o3wzS_I"
+            },
+            {
+              "type": "text",
+              "content": "## Variable-Length Arguments\n\nPython allows functions to accept a variable number of arguments using special syntax:\n\n1. **`*args`**: For variable-length positional arguments\n   ```python\n   def sum_all(*numbers):\n       \"\"\"Sum all numbers provided as arguments\"\"\"\n       total = 0\n       for num in numbers:\n           total += num\n       return total\n   \n   print(sum_all(1, 2, 3, 4, 5))  # Can take any number of arguments\n   ```\n\n2. **`**kwargs`**: For variable-length keyword arguments\n   ```python\n   def print_info(**kwargs):\n       \"\"\"Print all keyword arguments\"\"\"\n       for key, value in kwargs.items():\n           print(f\"{key}: {value}\")\n   \n   print_info(name=\"Alice\", age=30, city=\"New York\")\n   ```\n\n## Lambda Functions\n\nLambda functions are small, anonymous functions defined with the `lambda` keyword. They can have any number of arguments but only one expression.\n\n```python\n# Regular function\ndef square(x):\n    return x * x\n\n# Equivalent lambda function\nsquare_lambda = lambda x: x * x\n\nprint(square(5))        # Output: 25\nprint(square_lambda(5))  # Output: 25\n```\n\nLambda functions are often used with functions like `map()`, `filter()`, and `sorted()` that take a function as an argument."
+            }
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "quiz2",
+        "title": "Functions Quiz",
+        "questions": [
+          {
+            "question": "How do you define a function in Python?",
+            "options": [
+              "function myFunc():",
+              "def myFunc():",
+              "func myFunc():",
+              "define myFunc():"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "What is the purpose of the 'return' statement in a function?",
+            "options": [
+              "To end the function execution",
+              "To print a value to the console",
+              "To send a value back to the caller",
+              "To define a variable inside the function"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "Which of the following is used for variable-length keyword arguments?",
+            "options": [
+              "*args",
+              "**kwargs",
+              "params[]",
+              "varargs"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "What is a lambda function in Python?",
+            "options": [
+              "A function that can only be called once",
+              "A small anonymous function defined with the lambda keyword",
+              "A function that automatically handles errors",
+              "A function that runs in parallel with other code"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "In the function def greet(name, greeting='Hello'): what is 'Hello'?",
+            "options": [
+              "A required parameter",
+              "A global variable",
+              "A default parameter value",
+              "A return value"
+            ],
+            "correctAnswer": 2
+          }
+        ]
+      }
+    }
+  ]
+}

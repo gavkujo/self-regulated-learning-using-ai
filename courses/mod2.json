@@ -1,0 +1,222 @@
+{
+  "courseId": "mod2",
+  "title": "Data Science Fundamentals",
+  "description": "Learn the basics of data science, including data analysis, visualization, and machine learning concepts.",
+  "instructor": "Prof. Michael Chen",
+  "topics": [
+    {
+      "id": "topic1",
+      "title": "Introduction to Data Analysis",
+      "pages": [
+        {
+          "id": "page1-1",
+          "title": "Data Types and Structures",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Data Types and Structures\n\nUnderstanding different data types and structures is fundamental to data science. This knowledge helps you choose appropriate analysis methods and interpret results correctly.\n\n## Basic Data Types\n\nIn data science, we typically work with the following basic data types:\n\n1. **Numeric Data**\n   - **Integer**: Whole numbers (e.g., 1, 42, -7)\n   - **Float**: Numbers with decimal points (e.g., 3.14, -0.001, 2.0)\n\n2. **Categorical Data**\n   - **Nominal**: Categories with no inherent order (e.g., colors, gender, country)\n   - **Ordinal**: Categories with a meaningful order (e.g., education level, satisfaction ratings)\n\n3. **Text Data**: Strings of characters (e.g., names, descriptions, articles)\n\n4. **Boolean Data**: Binary values (True/False, Yes/No, 1/0)\n\n5. **Datetime Data**: Dates and times"
+            },
+            {
+              "type": "image",
+              "content": "https://miro.medium.com/max/1400/1*-wuYn1-DL-rj9TogQhh7Ow.png"
+            },
+            {
+              "type": "text",
+              "content": "## Data Structures\n\nData scientists work with various structures to organize and manipulate data efficiently:\n\n### Tabular Data Structures\n\n1. **Arrays**: Ordered collections of elements, typically of the same type\n   - Example: NumPy arrays in Python\n\n2. **Matrices**: Two-dimensional arrays used for mathematical operations\n   - Example: Used in linear algebra operations for machine learning\n\n3. **Data Frames**: Two-dimensional, tabular data structures with labeled axes\n   - Example: Pandas DataFrames in Python, data.frames in R\n   - Features: Column names, row indices, mixed data types by column\n\n### Other Common Data Structures\n\n1. **Lists**: Ordered, mutable collections of items\n\n2. **Dictionaries/Hash Maps**: Collections of key-value pairs\n\n3. **Sets**: Unordered collections of unique elements\n\n4. **Graphs**: Collections of nodes connected by edges\n   - Used for network analysis, social networks, recommendation systems\n\nChoosing the right data structure for your task can significantly impact the efficiency and clarity of your analysis."
+            }
+          ]
+        },
+        {
+          "id": "page1-2",
+          "title": "Descriptive Statistics",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Descriptive Statistics\n\nDescriptive statistics summarize and describe the main features of a dataset. They provide simple summaries about the sample and the measures, forming the basis of virtually every quantitative analysis.\n\n## Measures of Central Tendency\n\nThese statistics describe the center or middle of a data distribution:\n\n1. **Mean (Average)**: The sum of all values divided by the number of values\n   - Sensitive to outliers\n   - Formula: μ = (Σx) / n\n\n2. **Median**: The middle value when data is arranged in order\n   - Less sensitive to outliers than the mean\n   - For even-numbered datasets, take the average of the two middle values\n\n3. **Mode**: The most frequently occurring value\n   - Can have multiple modes (bimodal, multimodal)\n   - The only measure of central tendency applicable to categorical data"
+            },
+            {
+              "type": "video",
+              "content": "https://www.youtube.com/embed/kn83BA7cRNM"
+            },
+            {
+              "type": "text",
+              "content": "## Measures of Dispersion\n\nThese statistics describe how spread out the data is:\n\n1. **Range**: The difference between the maximum and minimum values\n   - Simple but sensitive to outliers\n\n2. **Variance**: The average of squared deviations from the mean\n   - Formula: σ² = Σ(x - μ)² / n\n   - Units are squared (e.g., dollars²), which can be difficult to interpret\n\n3. **Standard Deviation**: The square root of the variance\n   - Formula: σ = √σ²\n   - Same units as the original data\n   - Widely used measure of dispersion\n\n4. **Interquartile Range (IQR)**: The range of the middle 50% of the data\n   - IQR = Q3 - Q1 (third quartile minus first quartile)\n   - Robust to outliers\n\n## Shape of Distribution\n\n1. **Skewness**: Measures asymmetry of the distribution\n   - Positive skew: Tail extends to the right\n   - Negative skew: Tail extends to the left\n   - Zero skew: Symmetric distribution\n\n2. **Kurtosis**: Measures the \"tailedness\" of the distribution\n   - High kurtosis: Heavy tails, more outliers\n   - Low kurtosis: Light tails, fewer outliers\n\nDescriptive statistics are essential for understanding your data before applying more complex analytical techniques."
+            }
+          ]
+        },
+        {
+          "id": "page1-3",
+          "title": "Data Cleaning",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Data Cleaning\n\nData cleaning (or data cleansing) is the process of detecting and correcting or removing corrupt, inaccurate, or irrelevant records from a dataset. It's a critical step in the data preparation process that typically consumes 60-80% of a data scientist's time.\n\n## Common Data Quality Issues\n\n1. **Missing Values**\n   - Data may be missing due to data entry errors, system failures, or non-responses\n   - Represented as NaN, NULL, N/A, or blank cells\n\n2. **Duplicate Records**\n   - Multiple entries of the same data point\n   - Can skew analysis and waste storage\n\n3. **Outliers**\n   - Values that significantly differ from other observations\n   - May represent errors or genuine extreme values\n\n4. **Inconsistent Formatting**\n   - Variations in how data is recorded (e.g., \"NY\" vs. \"New York\")\n   - Inconsistent date formats, units of measurement, etc."
+            },
+            {
+              "type": "image",
+              "content": "https://miro.medium.com/max/1400/1*2e7zKGr8byhxo2rZTGPqHQ.jpeg"
+            },
+            {
+              "type": "text",
+              "content": "## Data Cleaning Techniques\n\n### Handling Missing Values\n\n1. **Deletion**\n   - **Listwise deletion**: Remove entire rows with missing values\n   - **Pairwise deletion**: Use available data for each analysis\n   - Best when data is missing completely at random and represents a small portion\n\n2. **Imputation**\n   - **Mean/median/mode imputation**: Replace missing values with the mean, median, or mode\n   - **Regression imputation**: Predict missing values based on other variables\n   - **Multiple imputation**: Generate multiple complete datasets with different imputed values\n\n### Handling Duplicates\n\n1. Identify duplicates using unique identifiers or combinations of fields\n2. Decide whether to remove all duplicates or keep one instance\n3. Consider whether duplicates represent actual data entry errors or valid repeated measurements\n\n### Handling Outliers\n\n1. **Identification**\n   - Z-score method: Values with z-scores > 3 or < -3\n   - IQR method: Values < Q1 - 1.5*IQR or > Q3 + 1.5*IQR\n\n2. **Treatment**\n   - Remove outliers if they represent errors\n   - Transform data (e.g., log transformation)\n   - Use robust statistical methods\n\nData cleaning is an iterative process that requires domain knowledge and careful consideration of how cleaning decisions might affect analysis results."
+            }
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "quiz1",
+        "title": "Data Analysis Fundamentals Quiz",
+        "questions": [
+          {
+            "question": "Which of the following is an example of ordinal data?",
+            "options": [
+              "Hair color",
+              "Temperature in degrees Celsius",
+              "Customer satisfaction rating (1-5 stars)",
+              "Country of origin"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "Which measure of central tendency is most affected by outliers?",
+            "options": [
+              "Mean",
+              "Median",
+              "Mode",
+              "All are equally affected"
+            ],
+            "correctAnswer": 0
+          },
+          {
+            "question": "What does a positive skew in a distribution indicate?",
+            "options": [
+              "The mean is greater than the median",
+              "The median is greater than the mean",
+              "The mode is greater than the median",
+              "The distribution is symmetric"
+            ],
+            "correctAnswer": 0
+          },
+          {
+            "question": "Which data cleaning technique involves replacing missing values with the average of the available values?",
+            "options": [
+              "Listwise deletion",
+              "Mean imputation",
+              "Hot deck imputation",
+              "Regression imputation"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "Which data structure would be most appropriate for storing a dataset with mixed data types (numeric, categorical, text) in columns?",
+            "options": [
+              "Array",
+              "Matrix",
+              "Data Frame",
+              "List"
+            ],
+            "correctAnswer": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "topic2",
+      "title": "Data Visualization",
+      "pages": [
+        {
+          "id": "page2-1",
+          "title": "Principles of Visualization",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Principles of Data Visualization\n\nData visualization is the graphical representation of information and data. Effective visualizations help users understand complex data by leveraging visual perception and cognition.\n\n## Core Principles\n\n### 1. Know Your Purpose\n\nBefore creating a visualization, clarify:\n- What question are you trying to answer?\n- Who is your audience?\n- What action should result from this visualization?\n\nDifferent purposes require different visualization approaches. A technical analysis for data scientists will differ from an executive summary for stakeholders."
+            },
+            {
+              "type": "image",
+              "content": "https://cdn.analyticsvidhya.com/wp-content/uploads/2021/07/39595data-visualization.jpeg"
+            },
+            {
+              "type": "text",
+              "content": "### 2. Choose the Right Visualization Type\n\nSelect visualization types based on what you want to show:\n\n- **Comparisons**: Bar charts, radar charts\n- **Distributions**: Histograms, box plots, density plots\n- **Compositions**: Pie charts, stacked bar charts, treemaps\n- **Relationships**: Scatter plots, bubble charts, heatmaps\n- **Trends over time**: Line charts, area charts\n- **Geospatial data**: Maps, choropleth maps\n\n### 3. Simplify\n\n\"Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away.\" - Antoine de Saint-Exupéry\n\n- Remove chart junk (unnecessary elements)\n- Use the data-ink ratio principle: maximize the ink used for data representation\n- Avoid 3D charts unless the third dimension represents data\n- Consider whether all data points are necessary\n\n### 4. Use Color Effectively\n\n- Use color purposefully, not decoratively\n- Consider color blindness (about 8% of men have some form of color blindness)\n- Use sequential color schemes for numeric data with a natural order\n- Use diverging color schemes for data with a meaningful midpoint\n- Use categorical color schemes for nominal data\n\n### 5. Label Clearly\n\n- Include descriptive titles and subtitles\n- Label axes with units\n- Consider direct labeling instead of legends when possible\n- Include source information and notes about data processing\n\nFollowing these principles helps create visualizations that effectively communicate insights rather than just displaying data."
+            }
+          ]
+        },
+        {
+          "id": "page2-2",
+          "title": "Chart Types",
+          "sections": [
+            {
+              "type": "text",
+              "content": "# Common Chart Types and Their Uses\n\nSelecting the appropriate chart type is crucial for effective data visualization. Here's a guide to common chart types and when to use them.\n\n## Comparison Charts\n\n### Bar Charts\n- **Use for**: Comparing values across categories\n- **Best practices**: \n  - Order bars by value (not alphabetically) unless there's a natural order\n  - Start y-axis at zero to avoid misleading comparisons\n  - Use horizontal bars for long category names\n\n### Radar/Spider Charts\n- **Use for**: Comparing multiple variables for multiple entities\n- **Best practices**:\n  - Limit to 5-10 axes for readability\n  - Use consistent scales across all axes\n  - Works best when all variables use the same scale"
+            },
+            {
+              "type": "video",
+              "content": "https://www.youtube.com/embed/C07k0euBpr8"
+            },
+            {
+              "type": "text",
+              "content": "## Distribution Charts\n\n### Histograms\n- **Use for**: Showing the distribution of a continuous variable\n- **Best practices**:\n  - Choose bin sizes carefully\n  - Consider density plots for smoother representations\n\n### Box Plots\n- **Use for**: Showing distribution summary statistics and outliers\n- **Best practices**:\n  - Good for comparing distributions across groups\n  - Shows median, quartiles, and outliers\n\n## Relationship Charts\n\n### Scatter Plots\n- **Use for**: Showing relationship between two continuous variables\n- **Best practices**:\n  - Add trend lines to highlight patterns\n  - Use color or size to add a third dimension\n\n### Heatmaps\n- **Use for**: Showing patterns in a matrix of data\n- **Best practices**:\n  - Use appropriate color scales\n  - Consider reordering rows/columns to highlight patterns\n\n## Time Series Charts\n\n### Line Charts\n- **Use for**: Showing trends over time\n- **Best practices**:\n  - Use for continuous data with many data points\n  - Consider smoothing for noisy data\n\n### Area Charts\n- **Use for**: Showing cumulative totals over time\n- **Best practices**:\n  - Stacked area charts show composition changes over time\n  - Can become cluttered with too many categories\n\nRemember that the best chart type depends on your specific data and the story you want to tell. Don't hesitate to try multiple chart types to find the most effective visualization for your purpose."
+            }
+          ]
+        }
+      ],
+      "quiz": {
+        "id": "quiz2",
+        "title": "Data Visualization Quiz",
+        "questions": [
+          {
+            "question": "Which chart type is most appropriate for showing the distribution of a continuous variable?",
+            "options": [
+              "Pie chart",
+              "Bar chart",
+              "Histogram",
+              "Line chart"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "What is the data-ink ratio principle?",
+            "options": [
+              "Using as much ink as possible to make visualizations stand out",
+              "Maximizing the ink used for data representation and minimizing non-data elements",
+              "Ensuring all visualizations are printed in high resolution",
+              "Using multiple colors to differentiate data points"
+            ],
+            "correctAnswer": 1
+          },
+          {
+            "question": "Which color scheme is most appropriate for data with a meaningful midpoint (like temperature variations from a baseline)?",
+            "options": [
+              "Sequential",
+              "Categorical",
+              "Diverging",
+              "Monochromatic"
+            ],
+            "correctAnswer": 2
+          },
+          {
+            "question": "When creating a bar chart, what is considered a best practice?",
+            "options": [
+              "Always starting the y-axis at a non-zero value to highlight differences",
+              "Always ordering categories alphabetically",
+              "Using 3D bars to make the chart more engaging",
+              "Starting the y-axis at zero to avoid misleading comparisons"
+            ],
+            "correctAnswer": 3
+          },
+          {
+            "question": "Which chart type is best for showing the relationship between two continuous variables?",
+            "options": [
+              "Scatter plot",
+              "Pie chart",
+              "Stacked bar chart",
+              "Radar chart"
+            ],
+            "correctAnswer": 0
+          }
+        ]
+      }
+    }
+  ]
+}
