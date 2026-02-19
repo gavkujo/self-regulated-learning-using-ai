@@ -1,7 +1,10 @@
 from flask import Blueprint, render_template, session, redirect, url_for
 from app.routes.auth import login_required
 from app.services.course_service import CourseService
-from app.models.database import QuizAttempt, JournalEntry
+from app.models.database import QuizAttempt, JournalEntry, LearningProgress, Enrollment
+import logging
+
+logger = logging.getLogger(__name__)
 
 main_bp = Blueprint('main', __name__)
 
