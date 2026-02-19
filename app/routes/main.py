@@ -121,6 +121,18 @@ def analytics():
         avg_goal_score = sum(goal_scores) / len(goal_scores) if goal_scores else 0
         avg_reflection_score = sum(reflection_scores) / len(reflection_scores) if reflection_scores else 0
         
+        # Get user enrollments for course progress
+        enrollments = CourseService.get_user_enrollments(user_id)
+        courses_data = []
+        for enrollment in enrollments:
+            course = enrollment.course
+            courses_data.append({
+                'name': course.title,
+                'progress': enrollment.progress,
+                'modules_completed': 0,  # Not tracked yet
+                'total_modules': 10  # Placeholder
+            })
+        
         return render_template('analytics.html', analytics={
             'engagement': {
                 'total_quizzes': total_quizzes,
@@ -147,6 +159,7 @@ def analytics():
                 'timestamp': q.created_at.strftime('%m/%d'),
                 'percentage': q.percentage
             } for q in recent_quizzes],
+            'courses': courses_data,
             'predicted': {
                 'letter_grade': 'A' if avg_quiz_score >= 90 else 'B' if avg_quiz_score >= 80 else 'C' if avg_quiz_score >= 70 else 'D' if avg_quiz_score >= 60 else 'F',
                 'percentage': avg_quiz_score
