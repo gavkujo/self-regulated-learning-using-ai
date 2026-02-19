@@ -9,9 +9,15 @@ courses_bp = Blueprint('courses', __name__)
 def courses():
     """Courses page"""
     user_id = session['user_id']
+    user_role = session.get('role', 'student')
     
-    # Get all courses
+    # Teachers should see their teacher dashboard
+    if user_role in ['teacher', 'admin']:
+        return redirect(url_for('teacher.dashboard'))
+    
+    # Get only published courses for students
     all_courses = CourseService.get_all_courses()
+    published_courses = [c for c in all_courses if c.is_published]
     
     # Get user enrollments
     enrollments = CourseService.get_user_enrollments(user_id)
@@ -20,7 +26,7 @@ def courses():
     registered_courses = []
     available_courses = []
     
-    for course in all_courses:
+    for course in published_courses:
         course_dict = {
             'id': course.course_id,
             'name': course.title,

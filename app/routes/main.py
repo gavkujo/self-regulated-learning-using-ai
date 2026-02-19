@@ -13,7 +13,14 @@ def index():
 @main_bp.route('/dashboard')
 @login_required
 def dashboard():
-    """Dashboard page"""
+    """Dashboard page - redirect based on role"""
+    user_role = session.get('role', 'student')
+    
+    # Redirect teachers to teacher dashboard
+    if user_role in ['teacher', 'admin']:
+        return redirect(url_for('teacher.dashboard'))
+    
+    # Student dashboard
     user_id = session['user_id']
     username = session['username']
     
@@ -75,7 +82,14 @@ def dashboard():
 @main_bp.route('/analytics')
 @login_required
 def analytics():
-    """Analytics page"""
+    """Analytics page - redirect based on role"""
+    user_role = session.get('role', 'student')
+    
+    # Redirect teachers to teacher dashboard (teachers don't have separate analytics)
+    if user_role in ['teacher', 'admin']:
+        return redirect(url_for('teacher.dashboard'))
+    
+    # Student analytics
     user_id = session['user_id']
     
     # Get all quiz attempts

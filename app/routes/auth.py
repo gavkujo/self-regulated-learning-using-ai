@@ -26,6 +26,7 @@ def login():
         if success:
             session['user_id'] = user.id
             session['username'] = user.username
+            session['role'] = user.role
             flash(message, 'success')
             
             # Redirect based on role
