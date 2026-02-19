@@ -181,9 +181,41 @@ def analytics():
         total_pages_viewed = 0
         total_time_spent = 0
 
-    # Calculate engagement components (simplified)
-    quiz_engagement = min(total_quizzes * 10, 30)  # 10 points per quiz, max 30
-    journal_engagement = min(total_journals * 15, 30)  # 15 points per journal, max 30
+    # Calculate topic stats for pie chart
+    topic_stats = {'completed': 0, 'in_progress': 0, 'not_started': 0}
+    
+    enrollments = CourseService.get_user_enrollments(user_id)
+    
+    for enrollment in enrollments:
+        course = enrollment.course
+        course_content = course.get_content()
+        topics = course_content.get('topics', [])
+        
+        for topic in topics:
+            topic_id = topic.get('id')
+            if not topic_id:
+                continue
+                
+            # Check if topic completed
+            topic_complete = LearningProgress.query.filter_by(
+                enrollment_id=enrollment.id,
+                topic_id=topic_id,
+                completed=True
+            ).filter(LearningProgress.page_id.is_(None)).first()
+            
+            if topic_complete:
+                topic_stats['completed'] += 1
+            else:
+                # Check if any pages viewed
+                page_viewed = LearningProgress.query.filter_by(
+                    enrollment_id=enrollment.id,
+                    topic_id=topic_id
+                ).filter(LearningProgress.page_id.isnot(None)).first()
+                
+                if page_viewed:
+                    topic_stats['in_progress'] += 1
+                else:
+                    topic_stats['not_started'] += 1
     
     # Determine engagement letter grade (only if there's activity)
     letter_grade = "F"
@@ -219,7 +251,7 @@ def analytics():
             'journal_entries': total_journals,
             'pages_viewed': 0,
             'total_time_spent': 0,
-            'topic_stats': {'completed': 0, 'in_progress': 0, 'not_started': 0},
+            'topic_stats': topic_stats,
             'reflection_depth_score': reflection_depth_score,
             'goal_specificity_score': goal_specificity_score,
             'overall_engagement': quiz_engagement + journal_engagement,
