@@ -18,7 +18,7 @@ class User(db.Model):
     
     # Relationships
     enrollments = db.relationship('Enrollment', back_populates='user', cascade='all, delete-orphan')
-    journal_entries = db.relationship('JournalEntry', back_populates='user', cascade='all, delete-orphan')
+    journal_entries = db.relationship('JournalEntry', back_populates='user', foreign_keys='JournalEntry.user_id', cascade='all, delete-orphan')
     quiz_attempts = db.relationship('QuizAttempt', back_populates='user', cascade='all, delete-orphan')
     created_courses = db.relationship('Course', back_populates='creator', foreign_keys='Course.creator_id')
     course_admins = db.relationship('CourseAdmin', back_populates='user', cascade='all, delete-orphan')
@@ -123,7 +123,7 @@ class JournalEntry(db.Model):
     
     # Relationships
     user = db.relationship('User', back_populates='journal_entries', foreign_keys=[user_id])
-    teacher = db.relationship('User', foreign_keys=[teacher_id])
+    teacher = db.relationship('User', foreign_keys=[teacher_id], backref='teacher_comments')
     
     def to_dict(self):
         """Convert to dictionary"""

@@ -68,7 +68,7 @@ def register_blueprints(app):
 def register_filters(app):
     """Register Jinja2 template filters"""
     import markdown
-    from flask import Markup
+    from markupsafe import Markup
     
     @app.template_filter('markdown')
     def render_markdown(text):
