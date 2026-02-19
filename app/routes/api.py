@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify, session
 from app.routes.auth import login_required
 from app.services.course_service import CourseService
 from app.services.bedrock_service import BedrockService
-from app.models.database import db, JournalEntry, QuizAttempt
+from app.models.database import db, JournalEntry, QuizAttempt, ChatHistory
 from datetime import datetime
 import os
 import logging
@@ -178,6 +178,106 @@ Only return valid JSON — no markdown, no explanations, no intro/outro text."""
         db.session.rollback()
         logger.error(f"Error generating quiz: {str(e)}")
         return jsonify({'success': False, 'message': 'Failed to generate quiz'})
+
+@api_bp.route('/chat/send', methods=['POST'])
+@login_required
+def chat_send():
+    """Send a chat message"""
+    user_id = session['user_id']
+    course_id = request.json.get('course_id')
+    chat_type = request.json.get('chat_type')
+    message = request.json.get('message')
+    
+    if not all([course_id, chat_type, message]):
+        return jsonify({'success': False, 'message': 'Missing required fields'})
+    
+    if chat_type not in ['academic', 'srl']:
+        return jsonify({'success': False, 'message': 'Invalid chat type'})
+    
+    try:
+        course = CourseService.get_by_course_id(course_id)
+        if not course:
+            return jsonify({'success': False, 'message': 'Course not found'})
+        
+        # Get recent chat history
+        recent_chats = ChatHistory.query.filter_by(
+            user_id=user_id,
+            course_id=course_id,
+            chat_type=chat_type
+        ).order_by(ChatHistory.created_at.desc()).limit(6).all()
+        
+        history = []
+        for chat in reversed(recent_chats):
+            history.append({"role": "user", "content": chat.user_message})
+            history.append({"role": "assistant", "content": chat.bot_response})
+        
+        # Generate system prompt based on chat type
+        if chat_type == 'academic':
+            system_prompt = f"""You are a university tutor for {course.title}. Help students by:
+1. Providing step-by-step explanations
+2. Relating concepts to course materials
+3. Asking guiding questions
+4. Maintaining academic accuracy
+
+Course: {course.description}"""
+        else:  # srl
+            journal_entries = JournalEntry.query.filter_by(
+                user_id=user_id,
+                course_id=course_id
+            ).order_by(JournalEntry.created_at.desc()).limit(5).all()
+            
+            recent_goal = journal_entries[0].text if journal_entries and journal_entries[0].journal_type == 'forethought' else "No recent goals"
+            
+            system_prompt = f"""You are a Self-Regulated Learning (SRL) coach based on Zimmerman's model.
+Your role is to help the student reflect on their learning habits, improve study strategies, and stay motivated.
+
+Context:
+- Course: {course.title}
+- Recent Goal: "{recent_goal}"
+
+Guidelines:
+1. Ask probing questions to encourage self-reflection
+2. Connect to learning goals
+3. Suggest evidence-based techniques
+4. Maintain supportive, conversational tone"""
+        
+        # Get AI response
+        response = bedrock.invoke_model(
+            user_message=message,
+            system_prompt=system_prompt,
+            history=history
+        )
+        
+        # Save to database
+        chat_record = ChatHistory(
+            user_id=user_id,
+            course_id=course_id,
+            chat_type=chat_type,
+            user_message=message,
+            bot_response=response
+        )
+        db.session.add(chat_record)
+        db.session.commit()
+        
+        # Get updated history
+        all_chats = ChatHistory.query.filter_by(
+            user_id=user_id,
+            course_id=course_id,
+            chat_type=chat_type
+        ).order_by(ChatHistory.created_at.asc()).all()
+        
+        history_list = [c.to_dict() for c in all_chats]
+        
+        return jsonify({
+            'success': True,
+            'response': response,
+            'history': history_list
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error in chat: {str(e)}")
+        return jsonify({'success': False, 'message': 'Error processing chat message'})
 
 @api_bp.route('/quiz/submit', methods=['POST'])
 @login_required
