@@ -646,23 +646,19 @@
         
         // Only show progress if there's actual activity
         if (totalQuizzes > 0 || journalEntries > 0 || pagesViewed > 0) {
-            // Calculate based on actual completion rates
-            const totalActivities = totalQuizzes + journalEntries + pagesViewed;
+            // Simple calculation based on actual data
+            completedPercent = Math.min(totalQuizzes * 20, 40); // Max 40% from quizzes
+            inProgressPercent = Math.min(pagesViewed * 10, 60); // Max 60% from pages
             
-            if (totalActivities > 0) {
-                // Estimate completion based on activity level
-                if (totalQuizzes > 0) completedPercent += 20;
-                if (journalEntries > 0) completedPercent += 15;
-                if (pagesViewed >= 3) completedPercent += 25;
-                
-                // Calculate in progress
-                if (pagesViewed > 0 && pagesViewed < 3) inProgressPercent += 30;
-                if (journalEntries === 0 && pagesViewed > 0) inProgressPercent += 20;
-                if (totalQuizzes === 0 && pagesViewed > 0) inProgressPercent += 25;
-                
-                // Adjust not started
-                notStartedPercent = Math.max(0, 100 - completedPercent - inProgressPercent);
+            // Ensure total doesn't exceed 100%
+            const total = completedPercent + inProgressPercent;
+            if (total > 100) {
+                const ratio = 100 / total;
+                completedPercent *= ratio;
+                inProgressPercent *= ratio;
             }
+            
+            notStartedPercent = Math.max(0, 100 - completedPercent - inProgressPercent);
         }
         
         const progressChart = new Chart(progressCtx, {

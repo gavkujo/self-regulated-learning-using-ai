@@ -325,7 +325,7 @@
         
         // Function to mark page as completed
         function markPageCompleted() {
-            if (pageMarked) return; // Prevent duplicate calls
+            if (pageMarked) return;
             
             const courseId = document.querySelector('.learn-container').getAttribute('data-course-id');
             const topicId = document.querySelector('.learn-container').getAttribute('data-topic-id');
@@ -333,12 +333,11 @@
             
             if (!courseId || !topicId || pageIdx === null) return;
             
-            const duration = Math.floor((Date.now() - startTime) / 1000); // Convert to seconds
+            const duration = Math.floor((Date.now() - startTime) / 1000);
             
-            // Only mark as completed if user spent at least 10 seconds on the page
-            if (duration < 10) return;
+            // Mark as completed after 5 seconds (reduced from 10)
+            if (duration < 5) return;
             
-            // Mark page as completed via API
             fetch('/api/learning/mark_page', {
                 method: 'POST',
                 headers: {
@@ -347,7 +346,7 @@
                 body: JSON.stringify({
                     course_id: courseId,
                     topic_id: topicId,
-                    page_id: `page${topicId}-${pageIdx}`,
+                    page_id: `${topicId}-page${pageIdx}`,
                     duration_seconds: duration
                 })
             })
@@ -355,19 +354,17 @@
             .then(data => {
                 if (data.success) {
                     pageMarked = true;
-                    
-                    // Update progress bar
-                    updateProgressBar(data.progress);
+                    console.log('Page marked as completed');
                 }
             })
             .catch(error => {
-                console.error('Error marking page as completed:', error);
+                console.error('Error marking page:', error);
             });
         }
         
-        // Mark page as completed when user navigates away or after 60 seconds
+        // Mark page as completed when user navigates away or after 30 seconds
         window.addEventListener('beforeunload', markPageCompleted);
-        setTimeout(markPageCompleted, 60000); // Mark after 60 seconds of viewing
+        setTimeout(markPageCompleted, 30000); // Mark after 30 seconds
         
         // Add event listeners to navigation links to refresh progress
         document.querySelectorAll('.module-link, .btn').forEach(link => {

@@ -139,11 +139,11 @@ def analytics():
         total_pages_viewed += len(page_progress)
         total_time_spent += sum(p.time_spent or 0 for p in page_progress)
     
-    # Calculate engagement components (each out of 25 points)
-    quiz_engagement = min(total_quizzes * 5, 25)  # 5 points per quiz, max 25
-    journal_engagement = min(total_journals * 8, 25)  # 8 points per journal, max 25  
-    page_engagement = min(total_pages_viewed * 3, 25)  # 3 points per page, max 25
-    time_engagement = min(total_time_spent / 3600 * 10, 25)  # 10 points per hour, max 25
+    # Calculate engagement components (simplified)
+    quiz_engagement = min(total_quizzes * 10, 30)  # 10 points per quiz, max 30
+    journal_engagement = min(total_journals * 15, 30)  # 15 points per journal, max 30  
+    page_engagement = min(total_pages_viewed * 5, 30)  # 5 points per page, max 30
+    time_engagement = min(total_time_spent / 60 * 2, 10)  # 2 points per minute, max 10
     
     overall_engagement = quiz_engagement + journal_engagement + page_engagement + time_engagement
     
