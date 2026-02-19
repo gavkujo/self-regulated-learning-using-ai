@@ -2,6 +2,10 @@ from flask import Flask
 from flask_migrate import Migrate
 import logging
 import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 from app.models.database import db
 from app.config.settings import config
