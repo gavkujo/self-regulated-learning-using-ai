@@ -3,3 +3,10 @@
 .DS_Store
 __pycache__/
 *.pyc
+*.db
+*.sqlite
+user_data/
+.env
+venv/
+.vscode/
+.idea/

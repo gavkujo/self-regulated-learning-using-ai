@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Vision-Learning - Home{% endblock %}
+{% block title %}ELARA - Home{% endblock %}
 
 {% block content %}
 <div class="hero-section">
     <div class="container">
         <div class="hero-content">
-            <h1 class="hero-title">Welcome to <span>Vision-Learning</span></h1>
+            <h1 class="hero-title">Welcome to <span>ELARA</span></h1>
             <p class="hero-subtitle">Empowering students through self-regulated learning</p>
             <div class="hero-buttons">
                 {% if session.username %}
@@ -25,7 +25,7 @@
 
 <div class="section features-section">
     <div class="container">
-        <h2 class="section-title">Why Choose <span>Vision-Learning</span>?</h2>
+        <h2 class="section-title">Why Choose <span>ELARA</span>?</h2>
         <div class="features-grid">
             <div class="feature-card">
                 <div class="feature-icon">
@@ -99,7 +99,7 @@
     <div class="container">
         <div class="cta-content">
             <h2>Ready to Transform Your Learning Experience?</h2>
-            <p>Join Vision-Learning today and take control of your educational journey.</p>
+            <p>Join ELARA today and take control of your educational journey.</p>
             {% if session.username %}
             <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
             {% else %}
