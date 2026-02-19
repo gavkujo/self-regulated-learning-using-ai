@@ -182,7 +182,7 @@ Only return valid JSON — no markdown, no explanations, no intro/outro text."""
 @api_bp.route('/learning/mark_topic', methods=['POST'])
 @login_required
 def mark_topic_completed():
-    """Mark a topic as completed"""
+    """Mark a topic as completed (can only be done once per topic)"""
     user_id = session['user_id']
     course_id = request.json.get('course_id')
     topic_id = request.json.get('topic_id')
@@ -191,7 +191,6 @@ def mark_topic_completed():
         return jsonify({'success': False, 'message': 'Missing required fields'})
     
     try:
-        # Get enrollment
         from app.models.database import Enrollment, LearningProgress
         course = CourseService.get_by_course_id(course_id)
         if not course:
@@ -205,32 +204,60 @@ def mark_topic_completed():
         if not enrollment:
             return jsonify({'success': False, 'message': 'Not enrolled in course'})
         
-        # Mark topic as completed
-        progress = LearningProgress.query.filter_by(
+        # Check if topic already completed
+        existing_completion = LearningProgress.query.filter_by(
             enrollment_id=enrollment.id,
-            topic_id=topic_id
+            topic_id=topic_id,
+            page_id=None,
+            completed=True
         ).first()
         
-        if not progress:
-            progress = LearningProgress(
-                enrollment_id=enrollment.id,
-                topic_id=topic_id,
-                completed=True,
-                completed_at=datetime.utcnow()
-            )
-            db.session.add(progress)
-        else:
-            progress.completed = True
-            progress.completed_at = datetime.utcnow()
+        if existing_completion:
+            return jsonify({'success': False, 'message': 'Topic already completed'})
         
-        # Update overall progress
+        # Mark topic as completed
+        topic_progress = LearningProgress(
+            enrollment_id=enrollment.id,
+            topic_id=topic_id,
+            page_id=None,
+            completed=True,
+            completed_at=datetime.utcnow()
+        )
+        db.session.add(topic_progress)
+        
+        # Mark all pages in this topic as completed
+        course_content = course.get_content()
+        topic_data = next((t for t in course_content.get('topics', []) if t['id'] == topic_id), None)
+        if topic_data:
+            for i, page in enumerate(topic_data.get('pages', [])):
+                page_id = f"{topic_id}-page{i}"
+                page_progress = LearningProgress.query.filter_by(
+                    enrollment_id=enrollment.id,
+                    topic_id=topic_id,
+                    page_id=page_id
+                ).first()
+                
+                if page_progress:
+                    page_progress.completed = True
+                    page_progress.completed_at = datetime.utcnow()
+                else:
+                    new_page_progress = LearningProgress(
+                        enrollment_id=enrollment.id,
+                        topic_id=topic_id,
+                        page_id=page_id,
+                        completed=True,
+                        completed_at=datetime.utcnow()
+                    )
+                    db.session.add(new_page_progress)
+        
+        # Update overall progress based on completed topics
         course_content = course.get_content()
         total_topics = len(course_content.get('topics', []))
         if total_topics > 0:
             completed_topics_count = LearningProgress.query.filter_by(
                 enrollment_id=enrollment.id,
                 completed=True
-            ).filter(LearningProgress.topic_id.isnot(None)).count()
+            ).filter(LearningProgress.topic_id.isnot(None)).filter(LearningProgress.page_id.is_(None)).count()
             
             enrollment.progress = (completed_topics_count / total_topics * 100)
         else:
@@ -251,19 +278,18 @@ def mark_topic_completed():
 
 @api_bp.route('/learning/mark_page', methods=['POST'])
 @login_required
-def mark_page_completed():
-    """Mark a page as completed"""
+def mark_page_viewed():
+    """Mark a page as viewed (after 5+ seconds)"""
     user_id = session['user_id']
     course_id = request.json.get('course_id')
     topic_id = request.json.get('topic_id')
     page_id = request.json.get('page_id')
     duration_seconds = request.json.get('duration_seconds', 0)
     
-    if not all([course_id, topic_id, page_id]):
-        return jsonify({'success': False, 'message': 'Missing required fields'})
+    if not all([course_id, topic_id, page_id]) or duration_seconds < 5:
+        return jsonify({'success': False, 'message': 'Page must be viewed for at least 5 seconds'})
     
     try:
-        # Get enrollment
         from app.models.database import Enrollment, LearningProgress
         course = CourseService.get_by_course_id(course_id)
         if not course:
@@ -277,7 +303,7 @@ def mark_page_completed():
         if not enrollment:
             return jsonify({'success': False, 'message': 'Not enrolled in course'})
         
-        # Mark page as completed
+        # Check if page already viewed
         progress = LearningProgress.query.filter_by(
             enrollment_id=enrollment.id,
             topic_id=topic_id,
@@ -290,26 +316,23 @@ def mark_page_completed():
                 topic_id=topic_id,
                 page_id=page_id,
                 time_spent=duration_seconds,
-                completed=True,
-                completed_at=datetime.utcnow()
+                completed=False
             )
             db.session.add(progress)
         else:
             progress.time_spent += duration_seconds
-            progress.completed = True
-            progress.completed_at = datetime.utcnow()
         
         db.session.commit()
         
         return jsonify({
             'success': True,
-            'message': 'Page marked as completed'
+            'message': 'Page view recorded'
         })
         
     except Exception as e:
         db.session.rollback()
-        logger.error(f"Error marking page as completed: {str(e)}")
-        return jsonify({'success': False, 'message': 'Error updating progress'})
+        logger.error(f"Error marking page as viewed: {str(e)}")
+        return jsonify({'success': False, 'message': 'Error recording page view'})
 
 @api_bp.route('/learning/get_progress', methods=['GET'])
 @login_required
@@ -322,7 +345,6 @@ def get_learning_progress():
         return jsonify({'success': False, 'message': 'Course ID required'})
     
     try:
-        # Get enrollment
         from app.models.database import Enrollment, LearningProgress
         course = CourseService.get_by_course_id(course_id)
         if not course:
@@ -490,9 +512,27 @@ def submit_quiz():
                     score += 1
                     correct_answers.append(i)
                 else:
-                    # Generate feedback for incorrect answers
-                    correct_option = question.get('options', [])[correct_answer_index] if correct_answer_index < len(question.get('options', [])) else "Unknown"
-                    feedback.append(f"The correct answer is: {correct_option}. Review the related concepts to improve your understanding.")
+                    # Generate AI feedback for incorrect answers
+                    try:
+                        course = CourseService.get_by_course_id(course_id)
+                        correct_option = question.get('options', [])[correct_answer_index] if correct_answer_index < len(question.get('options', [])) else "Unknown"
+                        user_option = question.get('options', [])[user_answer_index - 1] if user_answer_index <= len(question.get('options', [])) else "Unknown"
+                        
+                        feedback_prompt = f"""A student answered a quiz question incorrectly. Provide brief, helpful feedback (1-2 sentences).
+
+Question: {question.get('question', '')}
+Correct Answer: {correct_option}
+Student's Answer: {user_option}
+Course: {course.title if course else 'General'}
+
+Provide constructive feedback explaining why the correct answer is right and what concept the student should review."""
+                        
+                        ai_feedback = bedrock.invoke_model(feedback_prompt)
+                        feedback.append(ai_feedback.strip())
+                    except Exception as e:
+                        logger.error(f"Error generating AI feedback: {str(e)}")
+                        correct_option = question.get('options', [])[correct_answer_index] if correct_answer_index < len(question.get('options', [])) else "Unknown"
+                        feedback.append(f"The correct answer is: {correct_option}. Review the related concepts to improve your understanding.")
         
         quiz_attempt.score = score
         quiz_attempt.percentage = (score / quiz_attempt.total * 100) if quiz_attempt.total > 0 else 0

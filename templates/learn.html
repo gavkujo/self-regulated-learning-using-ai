@@ -323,8 +323,8 @@
         let startTime = Date.now();
         let pageMarked = false;
         
-        // Function to mark page as completed
-        function markPageCompleted() {
+        // Function to mark page as viewed (after 5+ seconds)
+        function markPageViewed() {
             if (pageMarked) return;
             
             const courseId = document.querySelector('.learn-container').getAttribute('data-course-id');
@@ -335,7 +335,7 @@
             
             const duration = Math.floor((Date.now() - startTime) / 1000);
             
-            // Mark as completed after 5 seconds (reduced from 10)
+            // Mark as viewed after 5 seconds
             if (duration < 5) return;
             
             fetch('/api/learning/mark_page', {
@@ -354,7 +354,7 @@
             .then(data => {
                 if (data.success) {
                     pageMarked = true;
-                    console.log('Page marked as completed');
+                    console.log('Page marked as viewed');
                 }
             })
             .catch(error => {
@@ -362,15 +362,15 @@
             });
         }
         
-        // Mark page as completed when user navigates away or after 30 seconds
-        window.addEventListener('beforeunload', markPageCompleted);
-        setTimeout(markPageCompleted, 30000); // Mark after 30 seconds
+        // Mark page as viewed when user navigates away or after 10 seconds
+        window.addEventListener('beforeunload', markPageViewed);
+        setTimeout(markPageViewed, 10000);
         
         // Add event listeners to navigation links to refresh progress
         document.querySelectorAll('.module-link, .btn').forEach(link => {
             link.addEventListener('click', function() {
-                // Mark the current page as completed before navigating
-                markPageCompleted();
+                // Mark the current page as viewed before navigating
+                markPageViewed();
             });
         });
     });

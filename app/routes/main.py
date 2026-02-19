@@ -89,77 +89,114 @@ def analytics():
     try:
         user_id = session['user_id']
         
-        # Get user data - same queries as dashboard that work
         quiz_attempts = QuizAttempt.query.filter_by(user_id=user_id).all()
         journal_entries = JournalEntry.query.filter_by(user_id=user_id).all()
         enrollments = CourseService.get_user_enrollments(user_id)
         
-        # Get learning progress properly
-        all_progress = []
-        for enrollment in enrollments:
-            progress_records = LearningProgress.query.filter_by(enrollment_id=enrollment.id).all()
-            all_progress.extend(progress_records)
-        
         # Basic counts
         total_quizzes = len(quiz_attempts)
-        total_journals = len(journal_entries)
-        total_pages = len(all_progress)
+        performance_journals = len([j for j in journal_entries if j.journal_type == 'performance'])
+        reflection_journals = len([j for j in journal_entries if j.journal_type == 'reflection'])
         
-        # Calculate quiz stats
+        # Calculate page-based analytics for incomplete courses only
+        total_pages_incomplete = 0
+        pages_viewed = 0
+        pages_completed = 0
+        completed_topics_count = 0
+        total_time_seconds = 0
+        
+        for enrollment in enrollments:
+            if enrollment.progress >= 100:  # Skip completed courses
+                continue
+                
+            course = enrollment.course
+            course_content = course.get_content()
+            
+            # Validate course content
+            if not course_content or 'topics' not in course_content:
+                continue
+                
+            # Count total pages in this incomplete course
+            for topic in course_content.get('topics', []):
+                if not topic or 'pages' not in topic:
+                    continue
+                    
+                topic_pages = len(topic.get('pages', []))
+                total_pages_incomplete += topic_pages
+                
+                # Check if topic is completed
+                topic_completed = LearningProgress.query.filter_by(
+                    enrollment_id=enrollment.id,
+                    topic_id=topic['id'],
+                    page_id=None,
+                    completed=True
+                ).first()
+                
+                if topic_completed:
+                    completed_topics_count += 1
+                    pages_completed += topic_pages
+                else:
+                    # Count individual page progress for incomplete topics only
+                    for i in range(topic_pages):
+                        page_id = f"{topic['id']}-page{i}"
+                        page_progress = LearningProgress.query.filter_by(
+                            enrollment_id=enrollment.id,
+                            topic_id=topic['id'],
+                            page_id=page_id
+                        ).first()
+                        
+                        if page_progress:
+                            pages_viewed += 1
+                            total_time_seconds += page_progress.time_spent or 0
+        
+        # Fix negative values
+        pages_in_progress = max(0, pages_viewed)
+        pages_not_started = max(0, total_pages_incomplete - pages_viewed - pages_completed)
+        
+        # Calculate normalized engagement score
+        engagement_score = 0
+        if total_time_seconds > 0 and pages_viewed > 0:
+            # Normalize: pages per minute * 50
+            engagement_score += min((pages_viewed / (total_time_seconds / 60)) * 50, 50)
+        if performance_journals > 0:
+            engagement_score += min((total_quizzes / performance_journals) * 25, 25)
+        if reflection_journals > 0:
+            engagement_score += min((completed_topics_count / reflection_journals) * 25, 25)
+        
+        # Quiz stats
         avg_quiz_score = sum(q.percentage for q in quiz_attempts) / len(quiz_attempts) if quiz_attempts else 0
         highest_quiz_score = max((q.percentage for q in quiz_attempts), default=0)
-        total_correct_answers = sum(q.score for q in quiz_attempts)
         
-        # Get topic completion stats
-        completed_topics = sum(1 for lp in all_progress if lp.completed)
-        total_topics_tracked = len(all_progress)
-        in_progress_topics = total_topics_tracked - completed_topics
+        # Predicted grade - only if 2+ quiz attempts
+        predicted_grade = {'letter_grade': 'No Data', 'percentage': 0}
+        if len(quiz_attempts) >= 2:
+            predicted_grade = {
+                'letter_grade': 'A' if avg_quiz_score >= 90 else 'B' if avg_quiz_score >= 80 else 'C' if avg_quiz_score >= 70 else 'D' if avg_quiz_score >= 60 else 'F',
+                'percentage': avg_quiz_score
+            }
         
-        # Calculate engagement
-        overall_engagement = (completed_topics / total_topics_tracked * 100) if total_topics_tracked > 0 else 0
-        
-        # Get recent quiz data for charts
-        recent_quizzes = sorted(quiz_attempts, key=lambda x: x.created_at, reverse=True)[:10]
-        
-        # Get journal ratings with proper filtering
+        # Journal ratings
         goal_scores = [j.rating for j in journal_entries if j.journal_type == 'forethought' and j.rating is not None]
         reflection_scores = [j.rating for j in journal_entries if j.journal_type == 'reflection' and j.rating is not None]
-        
-        avg_goal_score = sum(goal_scores) / len(goal_scores) if goal_scores else 0
-        avg_reflection_score = sum(reflection_scores) / len(reflection_scores) if reflection_scores else 0
-        
-        # Calculate total time spent
-        total_time_spent = sum(lp.time_spent or 0 for lp in all_progress)
-        
-        # Get courses data
-        courses_data = []
-        for enrollment in enrollments:
-            course = enrollment.course
-            courses_data.append({
-                'name': course.title,
-                'progress': enrollment.progress,
-                'modules_completed': completed_topics,
-                'total_modules': total_topics_tracked
-            })
         
         return render_template('analytics.html', analytics={
             'engagement': {
                 'total_quizzes': total_quizzes,
-                'journal_entries': total_journals,
-                'pages_viewed': total_pages,
-                'total_time_spent': total_time_spent,
+                'journal_entries': len(journal_entries),
+                'pages_viewed': pages_viewed,
+                'total_time_spent': total_time_seconds // 3600,
                 'topic_stats': {
-                    'completed': completed_topics,
-                    'in_progress': in_progress_topics,
-                    'not_started': max(0, 20 - total_topics_tracked)
+                    'completed': pages_completed,
+                    'in_progress': pages_in_progress,
+                    'not_started': pages_not_started
                 },
-                'overall_engagement': overall_engagement,
-                'goal_specificity_score': avg_goal_score,
-                'reflection_depth_score': avg_reflection_score
+                'overall_engagement': min(engagement_score, 100),
+                'goal_specificity_score': sum(goal_scores) / len(goal_scores) if goal_scores else 0,
+                'reflection_depth_score': sum(reflection_scores) / len(reflection_scores) if reflection_scores else 0
             },
             'quiz': {
                 'percentage': avg_quiz_score,
-                'correct_answers': total_correct_answers
+                'correct_answers': sum(q.score for q in quiz_attempts)
             },
             'quiz_avg_score': avg_quiz_score,
             'quizzes_taken': total_quizzes,
@@ -167,12 +204,14 @@ def analytics():
             'recent_quizzes': [{
                 'timestamp': q.created_at.strftime('%m/%d'),
                 'percentage': q.percentage
-            } for q in recent_quizzes],
-            'courses': courses_data,
-            'predicted': {
-                'letter_grade': 'A' if avg_quiz_score >= 90 else 'B' if avg_quiz_score >= 80 else 'C' if avg_quiz_score >= 70 else 'D' if avg_quiz_score >= 60 else 'F',
-                'percentage': avg_quiz_score
-            }
+            } for q in sorted(quiz_attempts, key=lambda x: x.created_at, reverse=True)[:10]],
+            'courses': [{
+                'name': e.course.title,
+                'progress': e.progress,
+                'modules_completed': completed_topics_count,
+                'total_modules': sum(len(e.course.get_content().get('topics', [])) for e in enrollments)
+            } for e in enrollments],
+            'predicted': predicted_grade
         })
     except Exception as e:
         logger.error(f"Analytics error: {str(e)}")
