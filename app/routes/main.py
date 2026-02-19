@@ -92,20 +92,26 @@ def analytics():
         # Get user data
         quiz_attempts = QuizAttempt.query.filter_by(user_id=user_id).all()
         journal_entries = JournalEntry.query.filter_by(user_id=user_id).all()
-        learning_progress = LearningProgress.query.filter_by(user_id=user_id).all()
+        
+        # Get learning progress through enrollments
+        enrollments = Enrollment.query.filter_by(user_id=user_id).all()
+        all_progress = []
+        for enrollment in enrollments:
+            progress_records = LearningProgress.query.filter_by(enrollment_id=enrollment.id).all()
+            all_progress.extend(progress_records)
         
         total_quizzes = len(quiz_attempts)
         total_journals = len(journal_entries)
-        total_pages = len(learning_progress)
+        total_pages = len(all_progress)
         
         # Calculate quiz stats
         avg_quiz_score = sum(q.percentage for q in quiz_attempts) / len(quiz_attempts) if quiz_attempts else 0
         highest_quiz_score = max((q.percentage for q in quiz_attempts), default=0)
-        total_correct_answers = sum(q.correct_answers for q in quiz_attempts if q.correct_answers)
+        total_correct_answers = sum(q.score for q in quiz_attempts)  # Use score instead of correct_answers
         
         # Get topic completion stats
-        completed_topics = sum(1 for lp in learning_progress if lp.completed)
-        total_topics_tracked = len(learning_progress)
+        completed_topics = sum(1 for lp in all_progress if lp.completed)
+        total_topics_tracked = len(all_progress)
         in_progress_topics = total_topics_tracked - completed_topics
         
         # Calculate engagement
@@ -122,15 +128,14 @@ def analytics():
         avg_reflection_score = sum(reflection_scores) / len(reflection_scores) if reflection_scores else 0
         
         # Get user enrollments for course progress
-        enrollments = CourseService.get_user_enrollments(user_id)
         courses_data = []
         for enrollment in enrollments:
             course = enrollment.course
             courses_data.append({
                 'name': course.title,
                 'progress': enrollment.progress,
-                'modules_completed': 0,  # Not tracked yet
-                'total_modules': 10  # Placeholder
+                'modules_completed': 0,
+                'total_modules': 10
             })
         
         return render_template('analytics.html', analytics={
@@ -138,11 +143,11 @@ def analytics():
                 'total_quizzes': total_quizzes,
                 'journal_entries': total_journals,
                 'pages_viewed': total_pages,
-                'total_time_spent': 0,  # Not tracked yet
+                'total_time_spent': sum(lp.time_spent for lp in all_progress),
                 'topic_stats': {
                     'completed': completed_topics,
                     'in_progress': in_progress_topics,
-                    'not_started': max(0, 20 - total_topics_tracked)  # Assume 20 total topics available
+                    'not_started': max(0, 20 - total_topics_tracked)
                 },
                 'overall_engagement': overall_engagement,
                 'goal_specificity_score': avg_goal_score,
@@ -167,7 +172,6 @@ def analytics():
         })
     except Exception as e:
         logger.error(f"Analytics error: {str(e)}")
-        # Return safe fallback data
         return render_template('analytics.html', analytics={
             'engagement': {
                 'total_quizzes': 0,
@@ -184,5 +188,6 @@ def analytics():
             'quizzes_taken': 0,
             'quiz_highest_score': 0,
             'recent_quizzes': [],
+            'courses': [],
             'predicted': {'letter_grade': 'N/A', 'percentage': 0}
         })
