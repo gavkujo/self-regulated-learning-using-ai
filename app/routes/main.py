@@ -183,11 +183,7 @@ def analytics():
 
     # Calculate engagement components (simplified)
     quiz_engagement = min(total_quizzes * 10, 30)  # 10 points per quiz, max 30
-    journal_engagement = min(total_journals * 15, 30)  # 15 points per journal, max 30  
-    page_engagement = min(total_pages_viewed * 5, 30)  # 5 points per page, max 30
-    time_engagement = min(total_time_spent / 60 * 2, 10)  # 2 points per minute, max 10
-    
-    overall_engagement = quiz_engagement + journal_engagement + page_engagement + time_engagement
+    journal_engagement = min(total_journals * 15, 30)  # 15 points per journal, max 30
     
     # Determine engagement letter grade (only if there's activity)
     letter_grade = "F"
@@ -221,18 +217,18 @@ def analytics():
         'engagement': {
             'total_quizzes': total_quizzes,
             'journal_entries': total_journals,
-            'pages_viewed': total_pages_viewed,
-            'total_time_spent': total_time_spent,
-            'topic_stats': topic_stats,
+            'pages_viewed': 0,
+            'total_time_spent': 0,
+            'topic_stats': {'completed': 0, 'in_progress': 0, 'not_started': 0},
             'reflection_depth_score': reflection_depth_score,
             'goal_specificity_score': goal_specificity_score,
-            'overall_engagement': overall_engagement,
+            'overall_engagement': quiz_engagement + journal_engagement,
             'letter_grade': letter_grade,
             'components': {
                 'quiz_engagement': quiz_engagement,
                 'journal_engagement': journal_engagement,
-                'page_engagement': page_engagement,
-                'time_engagement': time_engagement
+                'page_engagement': 0,
+                'time_engagement': 0
             }
         },
         'quiz': {
