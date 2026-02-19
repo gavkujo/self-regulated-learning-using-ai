@@ -639,27 +639,29 @@
         const journalEntries = {{ analytics.engagement.journal_entries|default(0) }};
         const pagesViewed = {{ analytics.engagement.pages_viewed|default(0) }};
         
-        // Determine progress status based on activity
+        // Determine progress status based on actual activity
         let completedPercent = 0;
         let inProgressPercent = 0;
         let notStartedPercent = 100;
         
+        // Only show progress if there's actual activity
         if (totalQuizzes > 0 || journalEntries > 0 || pagesViewed > 0) {
-            // User has started learning
-            const activityScore = Math.min((totalQuizzes * 10) + (journalEntries * 5) + (pagesViewed * 2), 100);
+            // Calculate based on actual completion rates
+            const totalActivities = totalQuizzes + journalEntries + pagesViewed;
             
-            if (activityScore >= 80) {
-                completedPercent = 60;
-                inProgressPercent = 30;
-                notStartedPercent = 10;
-            } else if (activityScore >= 40) {
-                completedPercent = 20;
-                inProgressPercent = 50;
-                notStartedPercent = 30;
-            } else {
-                completedPercent = 5;
-                inProgressPercent = 35;
-                notStartedPercent = 60;
+            if (totalActivities > 0) {
+                // Estimate completion based on activity level
+                if (totalQuizzes > 0) completedPercent += 20;
+                if (journalEntries > 0) completedPercent += 15;
+                if (pagesViewed >= 3) completedPercent += 25;
+                
+                // Calculate in progress
+                if (pagesViewed > 0 && pagesViewed < 3) inProgressPercent += 30;
+                if (journalEntries === 0 && pagesViewed > 0) inProgressPercent += 20;
+                if (totalQuizzes === 0 && pagesViewed > 0) inProgressPercent += 25;
+                
+                // Adjust not started
+                notStartedPercent = Math.max(0, 100 - completedPercent - inProgressPercent);
             }
         }
         

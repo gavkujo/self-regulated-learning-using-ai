@@ -121,27 +121,50 @@ def analytics():
     reflection_depth_score = sum(j.rating or 0 for j in reflection_entries) / len(reflection_entries) if reflection_entries else 0
     goal_specificity_score = sum(j.rating or 0 for j in forethought_entries) / len(forethought_entries) if forethought_entries else 0
     
-    # Calculate engagement
-    quiz_engagement = min(len(quiz_attempts) * 5, 25)
-    journal_engagement = min(len(journal_entries) * 2.5, 25)
-    time_engagement = 15  # Placeholder
-    content_coverage = 15  # Placeholder
+    # Calculate engagement based on actual activity
+    total_quizzes = len(quiz_attempts)
+    total_journals = len(journal_entries)
     
-    overall_engagement = quiz_engagement + journal_engagement + time_engagement + content_coverage
+    # Get actual pages viewed from learning progress
+    from app.models.database import LearningProgress, Enrollment
+    enrollments = Enrollment.query.filter_by(user_id=user_id).all()
+    total_pages_viewed = 0
+    total_time_spent = 0
     
-    # Determine engagement letter grade
+    for enrollment in enrollments:
+        page_progress = LearningProgress.query.filter_by(
+            enrollment_id=enrollment.id
+        ).filter(LearningProgress.page_id.isnot(None)).all()
+        
+        total_pages_viewed += len(page_progress)
+        total_time_spent += sum(p.time_spent or 0 for p in page_progress)
+    
+    # Calculate engagement components (each out of 25 points)
+    quiz_engagement = min(total_quizzes * 5, 25)  # 5 points per quiz, max 25
+    journal_engagement = min(total_journals * 8, 25)  # 8 points per journal, max 25  
+    page_engagement = min(total_pages_viewed * 3, 25)  # 3 points per page, max 25
+    time_engagement = min(total_time_spent / 3600 * 10, 25)  # 10 points per hour, max 25
+    
+    overall_engagement = quiz_engagement + journal_engagement + page_engagement + time_engagement
+    
+    # Determine engagement letter grade (only if there's activity)
     letter_grade = "F"
-    if overall_engagement >= 90:
-        letter_grade = "A"
-    elif overall_engagement >= 80:
-        letter_grade = "B"
-    elif overall_engagement >= 70:
-        letter_grade = "C"
-    elif overall_engagement >= 60:
-        letter_grade = "D"
+    if overall_engagement > 0:
+        if overall_engagement >= 90:
+            letter_grade = "A"
+        elif overall_engagement >= 80:
+            letter_grade = "B"
+        elif overall_engagement >= 70:
+            letter_grade = "C"
+        elif overall_engagement >= 60:
+            letter_grade = "D"
     
-    # Predicted grade
-    predicted_percentage = (overall_quiz_percentage * 0.7) + (overall_engagement * 0.3)
+    # Predicted grade (only if there's actual activity)
+    if overall_engagement > 0 or overall_quiz_percentage > 0:
+        predicted_percentage = (overall_quiz_percentage * 0.7) + (overall_engagement * 0.3)
+    else:
+        predicted_percentage = 0
+        
     predicted_letter_grade = "F"
     if predicted_percentage >= 90:
         predicted_letter_grade = "A"
@@ -154,8 +177,10 @@ def analytics():
     
     analytics_data = {
         'engagement': {
-            'total_quizzes': len(quiz_attempts),
-            'journal_entries': len(journal_entries),
+            'total_quizzes': total_quizzes,
+            'journal_entries': total_journals,
+            'pages_viewed': total_pages_viewed,
+            'total_time_spent': total_time_spent,
             'reflection_depth_score': reflection_depth_score,
             'goal_specificity_score': goal_specificity_score,
             'overall_engagement': overall_engagement,
@@ -163,8 +188,8 @@ def analytics():
             'components': {
                 'quiz_engagement': quiz_engagement,
                 'journal_engagement': journal_engagement,
-                'time_engagement': time_engagement,
-                'content_coverage': content_coverage
+                'page_engagement': page_engagement,
+                'time_engagement': time_engagement
             }
         },
         'quiz': {
