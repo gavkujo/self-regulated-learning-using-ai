@@ -634,31 +634,19 @@
         // Progress Chart
         const progressCtx = document.getElementById('progress-chart').getContext('2d');
         
-        // Calculate progress data from analytics
-        const totalQuizzes = {{ analytics.engagement.total_quizzes|default(0) }};
-        const journalEntries = {{ analytics.engagement.journal_entries|default(0) }};
-        const pagesViewed = {{ analytics.engagement.pages_viewed|default(0) }};
+        // Calculate progress data from topic stats
+        const topicStats = {{ analytics.engagement.topic_stats|tojson }};
         
-        // Determine progress status based on actual activity
         let completedPercent = 0;
         let inProgressPercent = 0;
         let notStartedPercent = 100;
         
-        // Only show progress if there's actual activity
-        if (totalQuizzes > 0 || journalEntries > 0 || pagesViewed > 0) {
-            // Simple calculation based on actual data
-            completedPercent = Math.min(totalQuizzes * 20, 40); // Max 40% from quizzes
-            inProgressPercent = Math.min(pagesViewed * 10, 60); // Max 60% from pages
-            
-            // Ensure total doesn't exceed 100%
-            const total = completedPercent + inProgressPercent;
-            if (total > 100) {
-                const ratio = 100 / total;
-                completedPercent *= ratio;
-                inProgressPercent *= ratio;
-            }
-            
-            notStartedPercent = Math.max(0, 100 - completedPercent - inProgressPercent);
+        const totalTopics = topicStats.completed + topicStats.in_progress + topicStats.not_started;
+        
+        if (totalTopics > 0) {
+            completedPercent = Math.round((topicStats.completed / totalTopics) * 100);
+            inProgressPercent = Math.round((topicStats.in_progress / totalTopics) * 100);
+            notStartedPercent = Math.round((topicStats.not_started / totalTopics) * 100);
         }
         
         const progressChart = new Chart(progressCtx, {

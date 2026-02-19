@@ -125,9 +125,40 @@ def analytics():
     total_quizzes = len(quiz_attempts)
     total_journals = len(journal_entries)
     
-    # Get actual pages viewed from learning progress
-    from app.models.database import LearningProgress, Enrollment
-    enrollments = Enrollment.query.filter_by(user_id=user_id).all()
+    # Get topic/chapter status for pie chart
+    topic_stats = {'completed': 0, 'in_progress': 0, 'not_started': 0}
+    
+    for enrollment in enrollments:
+        course = CourseService.get_by_course_id(enrollment.course.course_id)
+        if course:
+            course_content = course.get_content()
+            topics = course_content.get('topics', [])
+            
+            for topic in topics:
+                topic_id = topic.get('id')
+                
+                # Check if topic is completed
+                topic_completed = LearningProgress.query.filter_by(
+                    enrollment_id=enrollment.id,
+                    topic_id=topic_id,
+                    completed=True
+                ).filter(LearningProgress.page_id.is_(None)).first()
+                
+                if topic_completed:
+                    topic_stats['completed'] += 1
+                else:
+                    # Check if any pages in topic have been viewed
+                    pages_viewed = LearningProgress.query.filter_by(
+                        enrollment_id=enrollment.id,
+                        topic_id=topic_id
+                    ).filter(LearningProgress.page_id.isnot(None)).first()
+                    
+                    if pages_viewed:
+                        topic_stats['in_progress'] += 1
+                    else:
+                        topic_stats['not_started'] += 1
+    
+    # Get page data for engagement calculation
     total_pages_viewed = 0
     total_time_spent = 0
     
@@ -138,7 +169,7 @@ def analytics():
         
         total_pages_viewed += len(page_progress)
         total_time_spent += sum(p.time_spent or 0 for p in page_progress)
-    
+
     # Calculate engagement components (simplified)
     quiz_engagement = min(total_quizzes * 10, 30)  # 10 points per quiz, max 30
     journal_engagement = min(total_journals * 15, 30)  # 15 points per journal, max 30  
@@ -181,6 +212,7 @@ def analytics():
             'journal_entries': total_journals,
             'pages_viewed': total_pages_viewed,
             'total_time_spent': total_time_spent,
+            'topic_stats': topic_stats,
             'reflection_depth_score': reflection_depth_score,
             'goal_specificity_score': goal_specificity_score,
             'overall_engagement': overall_engagement,
