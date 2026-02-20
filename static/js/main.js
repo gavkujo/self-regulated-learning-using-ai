@@ -125,8 +125,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const chatForm = document.getElementById('chat-form');
     const chatInput = document.getElementById('chat-input');
     const chatMessages = document.getElementById('chat-messages');
+    const newChatBtn = document.getElementById('new-chat-btn');
     
     if (chatForm && chatInput && chatMessages) {
+        // Handle keyboard shortcuts
+        chatInput.addEventListener('keydown', function(e) {
+            // Submit on Enter (but not with Shift+Enter which should create a new line)
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+        
         chatForm.addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -148,6 +158,40 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Send message to server
             sendChatMessage(courseId, chatType, message);
+        });
+        
+        // Scroll to bottom on page load
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 0);
+        }
+        scrollToBottom();
+    }
+    
+    // New chat functionality
+    if (newChatBtn && chatMessages) {
+        newChatBtn.addEventListener('click', function() {
+            // Clear all messages except the first one (welcome message)
+            while (chatMessages.children.length > 1) {
+                chatMessages.removeChild(chatMessages.lastChild);
+            }
+            
+            // Focus on the input
+            if (chatInput) {
+                chatInput.focus();
+            }
+        });
+    }
+    
+    // Example prompts click handler
+    const examplePrompts = document.querySelectorAll('.example-prompts li');
+    if (examplePrompts.length > 0 && chatInput) {
+        examplePrompts.forEach(prompt => {
+            prompt.addEventListener('click', function() {
+                chatInput.value = this.textContent;
+                chatInput.focus();
+            });
         });
     }
 
@@ -404,7 +448,7 @@ function addMessage(role, text) {
     if (!chatMessages) return;
 
     const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${role}`;
+    messageDiv.className = `message ${role}-message`;
     
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';

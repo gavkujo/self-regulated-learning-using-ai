@@ -65,13 +65,27 @@
                 </div>
             </div>
             
-            {% for message in chat_history %}
-            <div class="message {{ 'user-message' if message.sender == 'user' else 'assistant-message' }}">
-                <div class="message-content">
-                    {{ message.content|safe }}
+            {% for message in history %}
+                {% if message.user %}
+                <div class="message user-message">
+                    <div class="message-content">
+                        {{ message.user|safe }}
+                    </div>
+                    {% if message.timestamp %}
+                    <div class="message-time">{{ message.timestamp }}</div>
+                    {% endif %}
                 </div>
-                <div class="message-time">{{ message.timestamp }}</div>
-            </div>
+                {% endif %}
+                {% if message.assistant %}
+                <div class="message assistant-message">
+                    <div class="message-content">
+                        {{ message.assistant|safe }}
+                    </div>
+                    {% if message.timestamp %}
+                    <div class="message-time">{{ message.timestamp }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
             {% endfor %}
         </div>
         
@@ -471,67 +485,17 @@
             chatInput.focus();
         });
         
-        // Send message to server
+        // Send message to server - handled by main.js
+        /*
         chatForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const message = chatInput.value.trim();
-            if (!message) return;
-            
-            const courseId = this.getAttribute('data-course-id');
-            const chatType = this.getAttribute('data-chat-type');
-            
-            // Add user message to chat
-            addMessage(message, 'user');
-            chatInput.value = '';
-            
-            // Add loading message
-            const loadingMessage = addMessage('<div class="loading-dots"><span>.</span><span>.</span><span>.</span></div> Thinking...', 'assistant');
-            
-            // Send to API
-            fetch('/api/chat/send', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    course_id: courseId,
-                    chat_type: chatType,
-                    message: message
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Remove loading message
-                loadingMessage.remove();
-                
-                if (data.success) {
-                    addMessage(data.response, 'assistant');
-                } else {
-                    addMessage('Sorry, I encountered an error. Please try again.', 'assistant');
-                }
-            })
-            .catch(error => {
-                // Remove loading message
-                loadingMessage.remove();
-                addMessage('An error occurred. Please try again.', 'assistant');
-            });
+            // This is now handled by main.js
         });
+        */
         
         // Function to add message to chat
         function addMessage(content, sender) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${sender}-message`;
-            
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'message-content';
-            contentDiv.innerHTML = content;
-            
-            messageDiv.appendChild(contentDiv);
-            chatMessages.appendChild(messageDiv);
-            
-            scrollToBottom();
-            return messageDiv;
+            // This function is handled by main.js
+            console.log('Chat message:', content, sender);
         }
     });
 </script>
