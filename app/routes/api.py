@@ -3,7 +3,7 @@ from app.routes.auth import login_required
 from app.services.course_service import CourseService
 from app.services.bedrock_service import BedrockService
 from app.models.database import db, JournalEntry, QuizAttempt, ChatHistory
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
 import logging
 import re
@@ -488,12 +488,19 @@ def submit_quiz():
     
     try:
         # Find quiz attempt
-        quiz_attempt = QuizAttempt.query.filter_by(
-            user_id=user_id,
-            course_id=course_id
-        ).filter(
-            db.func.strftime("%Y-%m-%d %H:%M", QuizAttempt.created_at) == timestamp
-        ).first()
+        # Parse the timestamp and create a time range for database-agnostic querying
+        try:
+            quiz_time = datetime.strptime(timestamp, "%Y-%m-%d %H:%M")
+            # Query within the same minute (handles both SQLite and PostgreSQL)
+            quiz_attempt = QuizAttempt.query.filter_by(
+                user_id=user_id,
+                course_id=course_id
+            ).filter(
+                QuizAttempt.created_at >= quiz_time,
+                QuizAttempt.created_at < quiz_time + timedelta(minutes=1)
+            ).first()
+        except ValueError:
+            return jsonify({'success': False, 'message': 'Invalid timestamp format'})
         
         if not quiz_attempt:
             return jsonify({'success': False, 'message': 'Quiz not found'})
