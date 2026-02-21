@@ -6,6 +6,8 @@ from app.models.database import db, JournalEntry, QuizAttempt, ChatHistory
 from datetime import datetime
 import os
 import logging
+import re
+import json
 
 api_bp = Blueprint('api', __name__)
 logger = logging.getLogger(__name__)
@@ -135,10 +137,7 @@ Only return valid JSON — no markdown, no explanations, no intro/outro text."""
         
         response = bedrock.invoke_model(prompt)
         
-        # Parse JSON
-        import re
-        import json
-        
+        # Parse JSON from response
         json_match = re.search(r'```json\s*(.*?)```', response, re.DOTALL)
         if json_match:
             raw = json_match.group(1).strip()
