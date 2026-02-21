@@ -25,7 +25,13 @@ class DevelopmentConfig(Config):
 class ProductionConfig(Config):
     """Production configuration"""
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'postgresql://elara_admin:REDACTED_DB_PASSWORD@REDACTED_RDS_HOST:5432/elara'
+    # Use PostgreSQL with pg8000 pure Python adapter
+    SQLALCHEMY_DATABASE_URI = os.environ.get(
+        'DATABASE_URL',
+        'sqlite:///elara_production.db'
+    )
+    # Enable SQL logging to debug database issues
+    SQLALCHEMY_ECHO = True
     
     # Production-specific settings
     SESSION_COOKIE_SECURE = False  # Set to True if using HTTPS

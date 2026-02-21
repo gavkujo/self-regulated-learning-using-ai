@@ -31,6 +31,9 @@ def create_app(config_name=None):
     # Setup logging
     setup_logging(app)
     
+    # Log database configuration for debugging
+    app.logger.info(f"Using database: {app.config.get('SQLALCHEMY_DATABASE_URI', 'Not configured')[:50]}...")
+    
     # Register blueprints
     register_blueprints(app)
     
@@ -38,8 +41,13 @@ def create_app(config_name=None):
     register_filters(app)
     
     # Create tables
-    with app.app_context():
-        db.create_all()
+    try:
+        with app.app_context():
+            db.create_all()
+            app.logger.info("Database tables created successfully")
+    except Exception as e:
+        app.logger.error(f"Database initialization failed: {str(e)}")
+        raise
     
     return app
 

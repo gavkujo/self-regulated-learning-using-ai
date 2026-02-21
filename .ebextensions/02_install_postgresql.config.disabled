@@ -1,0 +1,27 @@
+commands:
+  01_install_postgresql_dev:
+    command: "dnf install -y postgresql15-private-devel gcc python3.13-devel"
+  02_find_and_link_pg_config:
+    command: |
+      # Remove old symlink first
+      rm -f /usr/bin/pg_config
+      # Search for pg_config in postgresql directories
+      for path in /usr/pgsql-*/bin/pg_config /usr/lib*/pgsql*/bin/pg_config /usr/local/pgsql*/bin/pg_config /opt/postgresql*/bin/pg_config; do
+        if [ -f "$path" ]; then
+          ln -sf "$path" /usr/bin/pg_config
+          echo "Created symlink: /usr/bin/pg_config -> $path"
+          pg_config --version
+          exit 0
+        fi
+      done
+      # If not found in standard paths, do a comprehensive search
+      PG_CONFIG_PATH=$(find /usr -name "pg_config" -type f -executable 2>/dev/null | grep -v "/usr/bin/pg_config" | head -1)
+      if [ -n "$PG_CONFIG_PATH" ]; then
+        ln -sf "$PG_CONFIG_PATH" /usr/bin/pg_config
+        echo "Found and linked: /usr/bin/pg_config -> $PG_CONFIG_PATH"
+        pg_config --version
+      else
+        echo "ERROR: pg_config not found anywhere!"
+        find /usr -name "*pg_config*" 2>/dev/null || echo "No pg_config files found"
+        exit 1
+      fi

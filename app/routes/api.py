@@ -208,9 +208,8 @@ def mark_topic_completed():
         existing_completion = LearningProgress.query.filter_by(
             enrollment_id=enrollment.id,
             topic_id=topic_id,
-            page_id=None,
             completed=True
-        ).first()
+        ).filter(LearningProgress.page_id.is_(None)).first()
         
         if existing_completion:
             return jsonify({'success': False, 'message': 'Topic already completed'})

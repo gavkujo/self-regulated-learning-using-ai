@@ -137,7 +137,8 @@ def quiz(course_id):
     course_data = {
         'name': course.title,
         'syllabus': course.description,
-        'professor': course.instructor
+        'professor': course.instructor,
+        'quizzes': []  # AI-generated quizzes, not pre-defined
     }
     
     return render_template('quiz.html',

@@ -10,8 +10,8 @@
         
         <div class="quiz-info">
             <div class="quiz-info-item">
-                <i class="fas fa-question-circle"></i>
-                <span>{{ course.quizzes|length }} Questions</span>
+                <i class="fas fa-robot"></i>
+                <span>AI-Generated Quiz</span>
             </div>
             <div class="quiz-info-item">
                 <i class="fas fa-clock"></i>
@@ -34,9 +34,9 @@
                 <div class="quiz-rules">
                     <h3>Rules:</h3>
                     <ul>
-                        <li>You have 15 minutes to complete this quiz.</li>
-                        <li>There are {{ course.quizzes|length }} questions in total.</li>
-                        <li>Each question is worth {{ 100 // course.quizzes|length if course.quizzes else 0 }} points.</li>
+                        <li>Click "Start Quiz" to generate 5 questions using AI.</li>
+                        <li>You have 15 minutes to complete the quiz.</li>
+                        <li>Each question is worth 20 points.</li>
                         <li>You can attempt this quiz multiple times.</li>
                         <li>Your highest score will be recorded.</li>
                     </ul>
