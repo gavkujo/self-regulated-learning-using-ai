@@ -177,7 +177,8 @@ Only return valid JSON — no markdown, no explanations, no intro/outro text."""
     except Exception as e:
         db.session.rollback()
         logger.error(f"Error generating quiz: {str(e)}")
-        return jsonify({'success': False, 'message': 'Failed to generate quiz'})
+        logger.exception("Full traceback:")  # Log full traceback
+        return jsonify({'success': False, 'message': f'Failed to generate quiz: {str(e)}'})
 
 @api_bp.route('/learning/mark_topic', methods=['POST'])
 @login_required

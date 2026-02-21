@@ -45,15 +45,20 @@ class BedrockService:
             
         except ClientError as e:
             error_code = e.response['Error']['Code']
-            logger.error(f"AWS Bedrock error: {error_code}")
+            error_message = e.response['Error'].get('Message', '')
+            logger.error(f"AWS Bedrock error: {error_code} - {error_message}")
+            logger.exception("Full Bedrock error:")
             
             if error_code == 'ThrottlingException':
                 return "API overloaded. Please wait and try again."
-            return f"Service error: {error_code}"
+            elif error_code == 'AccessDeniedException':
+                return f"Access denied to Bedrock. Please enable model access in AWS console."
+            return f"Service error: {error_code} - {error_message}"
             
         except Exception as e:
             logger.error(f"Unexpected error in Bedrock service: {str(e)}")
-            return "An unexpected error occurred. Please try again."
+            logger.exception("Full traceback:")
+            return f"An unexpected error occurred: {str(e)}"
     
     def _build_prompt(self, user_message, system_prompt=None, history=None):
         """Build complete prompt from components"""
