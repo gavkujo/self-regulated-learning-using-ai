@@ -14,8 +14,8 @@ migrate = Migrate()
 
 def create_app(config_name=None):
     """Application factory"""
-    # Force production config for EB deployment
-    config_name = 'production'
+    if config_name is None:
+        config_name = os.environ.get('FLASK_ENV', 'production')
     
     app = Flask(__name__, 
                 template_folder='../templates',
@@ -23,6 +23,9 @@ def create_app(config_name=None):
     
     # Load configuration
     app.config.from_object(config[config_name])
+
+    if not app.config.get('SQLALCHEMY_DATABASE_URI'):
+        raise RuntimeError('Database configuration missing. Set DATABASE_URL (or DEV_DATABASE_URL / TEST_DATABASE_URL).')
     
     # Initialize extensions
     db.init_app(app)

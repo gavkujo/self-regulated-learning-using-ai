@@ -3,7 +3,7 @@ from datetime import timedelta
 
 class Config:
     """Base configuration"""
-    SECRET_KEY = os.environ.get('SECRET_KEY') or os.urandom(24)
+    SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-fallback-change-me-in-production')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SESSION_TYPE = 'filesystem'
     SESSION_PERMANENT = True
@@ -20,18 +20,14 @@ class Config:
 class DevelopmentConfig(Config):
     """Development configuration"""
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DEV_DATABASE_URL') or 'sqlite:///elara_dev.db'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DEV_DATABASE_URL') or os.environ.get('DATABASE_URL')
 
 class ProductionConfig(Config):
     """Production configuration"""
     DEBUG = False
-    # Use PostgreSQL with pg8000 pure Python adapter
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        'DATABASE_URL',
-        'sqlite:///elara_production.db'
-    )
-    # Enable SQL logging to debug database issues
-    SQLALCHEMY_ECHO = True
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
+    # Disable SQL echo in production for performance
+    SQLALCHEMY_ECHO = False
     
     # Production-specific settings
     SESSION_COOKIE_SECURE = False  # Set to True if using HTTPS
@@ -41,7 +37,7 @@ class ProductionConfig(Config):
 class TestingConfig(Config):
     """Testing configuration"""
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///elara_test.db'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('TEST_DATABASE_URL') or os.environ.get('DATABASE_URL')
 
 config = {
     'development': DevelopmentConfig,

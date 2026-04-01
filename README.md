@@ -1,198 +1,144 @@
-# ELARA - Enterprise Learning and Academic Resource Application
+# ELARA
 
-## Overview
-ELARA is a modular, enterprise-level learning management system built with Flask, featuring AI-powered coaching, self-regulated learning tools, and comprehensive analytics.
+ELARA is an AI-supported learning platform built with Flask and SQLAlchemy, deployed on AWS, and backed by a hosted PostgreSQL database.
 
-## Architecture
+## System Overview
 
-### Modular Structure
-```
-app/
-├── __init__.py           # Application factory
-├── config/
-│   └── settings.py       # Environment-based configuration
-├── models/
-│   └── database.py       # SQLAlchemy ORM models
-├── services/
-│   ├── bedrock_service.py    # AWS Bedrock AI service
-│   ├── user_service.py       # User management
-│   └── course_service.py     # Course management
-├── routes/
-│   ├── auth.py          # Authentication routes
-│   ├── main.py          # Dashboard and main pages
-│   ├── courses.py       # Course-related routes
-│   └── api.py           # REST API endpoints
-└── utils/               # Utility functions
+ELARA supports two core personas:
 
-templates/               # Jinja2 templates
-static/                  # CSS, JS, images
-courses/                 # Course JSON files
-```
+- Students use guided learning workflows, quizzes, journaling, analytics, and AI coaching.
+- Teachers create and manage courses, monitor students, and provide feedback.
 
-## Key Features
+The current codebase is production-focused:
 
-### Enterprise-Level Backend
-- **Modular Design**: Separation of concerns with blueprints, services, and models
-- **Database**: SQLAlchemy ORM with support for PostgreSQL (production) and SQLite (development)
-- **Configuration Management**: Environment-based settings (dev, prod, test)
-- **Logging**: Structured logging for debugging and monitoring
-- **Error Handling**: Comprehensive error handling across all layers
-- **Production-Ready**: Gunicorn WSGI server for production deployment
+- Application runtime uses Flask + Gunicorn.
+- Data persistence uses hosted PostgreSQL through `DATABASE_URL`.
+- AI capabilities use AWS Bedrock.
+- Course creation/editing is teacher-driven at runtime and persisted in the database (no local `courses/` content dependency).
 
-### Technology Stack
-- **Framework**: Flask 3.0
-- **ORM**: SQLAlchemy with Flask-SQLAlchemy
-- **Database**: PostgreSQL (production), SQLite (development)
-- **AI**: AWS Bedrock (Claude 3 Sonnet)
-- **Migration**: Flask-Migrate (Alembic)
-- **Server**: Gunicorn
+## Product Features
 
-## Setup
+### Student Features
 
-### Development Environment
+- Account registration and login.
+- Course browsing and enrollment.
+- Learning view with topic/page progression tracking.
+- SRL journals with AI scoring and improvement suggestions:
+	- Forethought
+	- Performance
+	- Reflection
+- AI-generated quizzes by topic and quiz submission scoring.
+- AI feedback for incorrect quiz answers.
+- Dual chat modes per course:
+	- Academic tutor
+	- SRL coach
+- Personal analytics dashboard with engagement and performance summaries.
+- AI-generated SWOT analysis from learner activity.
 
-1. **Install dependencies**:
-```bash
-pip install -r requirements.txt
-```
+### Teacher Features
 
-2. **Set environment variables**:
-```bash
-export FLASK_ENV=development
-export SECRET_KEY=your-secret-key
-export AWS_REGION=us-east-1
-```
+- Teacher role-based dashboard.
+- Create new courses and structure content into topics/pages/sections.
+- Edit course content through teacher authoring UI.
+- Publish and unpublish courses.
+- Manage course admins (co-teachers).
+- View course-level student list and performance metrics.
+- Open individual student profile for journals, quizzes, and progress.
+- Add teacher comments to student journal entries.
 
-3. **Initialize database**:
-```bash
-python -c "from app import create_app; from app.models.database import db; app = create_app('development'); app.app_context().push(); db.create_all()"
-```
+### Shared Platform Features
 
-4. **Load course data**:
-```bash
-python load_courses.py
-```
+- Role-aware routing and access control.
+- Session-based authentication.
+- Persistent activity records:
+	- Journals
+	- Quizzes
+	- Learning progress
+	- Chat history
+- AI integration with retry-safe error handling and logging.
 
-5. **Run development server**:
-```bash
-python run.py
-```
+## Technical Details
 
-### Production Deployment (AWS Elastic Beanstalk)
+### Stack
 
-1. **Set environment variables** in EB console:
-```
-FLASK_ENV=production
-SECRET_KEY=<secure-random-key>
-DATABASE_URL=postgresql://user:pass@host:5432/dbname
-AWS_REGION=us-east-1
-```
+- Python 3
+- Flask 3
+- SQLAlchemy (Flask-SQLAlchemy)
+- Flask-Migrate
+- Gunicorn
+- AWS Bedrock (`boto3`)
+- PostgreSQL driver (`pg8000`)
 
-2. **Deploy**:
-```bash
-./deploy.sh
-```
+### Architecture
 
-## Database Models
+The application follows a modular Flask structure:
 
-### User
-- Authentication and profile management
-- Relationships: enrollments, journal_entries, quiz_attempts
+- `app/routes`: HTTP endpoints and page/API handlers.
+- `app/services`: domain logic and Bedrock integration.
+- `app/models`: SQLAlchemy models and relationships.
+- `app/config`: environment-based runtime configuration.
+- `templates`: server-rendered Jinja templates.
+- `static`: CSS, JavaScript, and image assets.
 
-### Course
-- Course content and metadata
-- JSON-based content storage for flexibility
+### Core Data Model
 
-### Enrollment
-- Links users to courses
-- Tracks progress
+- `User`: authentication and role (`student`, `teacher`, `admin`).
+- `Course`: metadata, creator, publication state, JSON content.
+- `Enrollment`: user-course membership and progress.
+- `LearningProgress`: topic/page activity and completion.
+- `JournalEntry`: SRL journaling with ratings and teacher comments.
+- `QuizAttempt`: generated questions, score, and percentage.
+- `ChatHistory`: AI conversation records by course and chat type.
+- `CourseAdmin`: co-teacher/admin mapping per course.
 
-### JournalEntry
-- Self-regulated learning journal entries
-- Types: forethought, performance, reflection
+### Runtime and Configuration
 
-### QuizAttempt
-- Quiz attempts and scores
-- AI-generated questions
+Entrypoint:
 
-### LearningProgress
-- Tracks page/topic completion
-- Time spent tracking
+- `Procfile` runs `gunicorn run:app`.
+- `run.py` creates the Flask app via `create_app`.
 
-### ChatHistory
-- Stores AI chat conversations
-- Types: academic, srl (self-regulated learning)
+Required environment variables:
 
-## API Endpoints
+- `DATABASE_URL` (required)
+- `SECRET_KEY` (required)
+- `FLASK_ENV` (`production` recommended in deployed environments)
+- `AWS_REGION`
+- `BEDROCK_MODEL_ID`
 
-### Authentication
-- `POST /login` - User login
-- `POST /register` - User registration
-- `GET /logout` - User logout
+Optional environment variables:
 
-### Courses
-- `GET /courses` - List all courses
-- `GET /course/<course_id>` - Course details
-- `POST /api/register_course` - Enroll in course
-- `POST /api/unregister_course` - Unenroll from course
+- `DEV_DATABASE_URL` (development override)
+- `TEST_DATABASE_URL` (test override)
 
-### Learning
-- `POST /api/journal/create` - Create journal entry
-- `POST /api/quiz/generate` - Generate AI quiz
-- `POST /api/quiz/submit` - Submit quiz answers
+Important: local SQLite fallback has been removed from runtime config. If database environment variables are missing, the app now fails fast.
 
-### Analytics
-- `GET /analytics` - View analytics dashboard
+## API Surface (High-Level)
 
-## Configuration
+Student APIs:
 
-### Environment Variables
-- `FLASK_ENV`: Environment (development/production/testing)
-- `SECRET_KEY`: Flask secret key for sessions
-- `DATABASE_URL`: Database connection string
-- `AWS_REGION`: AWS region for Bedrock
-- `BEDROCK_MODEL_ID`: AI model identifier
+- `POST /api/register_course`
+- `POST /api/unregister_course`
+- `POST /api/journal/create`
+- `POST /api/quiz/generate`
+- `POST /api/quiz/submit`
+- `POST /api/chat/send`
+- `POST /api/chat/clear`
+- `POST /api/learning/mark_page`
+- `POST /api/learning/mark_topic`
+- `GET /api/learning/get_progress`
 
-## Migration from Old System
+Teacher APIs:
 
-The old monolithic `app.py` has been refactored into:
-- **Models**: Data layer with SQLAlchemy ORM
-- **Services**: Business logic layer
-- **Routes**: Presentation layer with Flask blueprints
-- **Config**: Environment-based configuration
+- `PUT /api/teacher/course/<course_id>/content`
+- `POST /api/teacher/course/<course_id>/publish`
+- `POST /api/teacher/course/<course_id>/admin`
+- `DELETE /api/teacher/course/<course_id>/admin/<user_id>`
+- `POST /api/teacher/journal/<entry_id>/comment`
+- `DELETE /api/teacher/course/<course_id>/delete`
 
-### Benefits
-1. **Scalability**: Easy to add new features and services
-2. **Maintainability**: Clear separation of concerns
-3. **Testability**: Each component can be tested independently
-4. **Security**: Better secret management and session handling
-5. **Performance**: Database connection pooling, query optimization
-6. **Deployment**: Production-ready with Gunicorn
+## Deployment Notes
 
-## Deployment URL
-
-The application is deployed at the default Elastic Beanstalk URL:
-`Vision-lms-env.eba-zuggec2g.us-east-1.elasticbeanstalk.com`
-
-Custom domain (garvsachdev.com/visionlearning) has been removed as requested.
-
-## Development Workflow
-
-1. Make changes to code
-2. Test locally: `python run.py`
-3. Commit changes: `git add . && git commit -m "Description"`
-4. Deploy: `./deploy.sh`
-
-## Future Enhancements
-
-- [ ] Add Redis for caching and session storage
-- [ ] Implement Celery for background tasks
-- [ ] Add comprehensive unit and integration tests
-- [ ] Implement API rate limiting
-- [ ] Add WebSocket support for real-time features
-- [ ] Implement OAuth2 authentication
-- [ ] Add Docker containerization
-- [ ] Set up CI/CD pipeline
-
-## License
-Created as part of the URECA Programme
+- The repository is prepared for AWS deployment.
+- Deployment config files have been sanitized to avoid committing credentials.
+- Set secrets and database connection details through AWS environment configuration, not source control.
