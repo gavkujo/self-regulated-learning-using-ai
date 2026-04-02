@@ -2,7 +2,10 @@ from flask import Blueprint, render_template, session, redirect, url_for
 from app.routes.auth import login_required
 from app.services.course_service import CourseService
 from app.models.database import QuizAttempt, JournalEntry, LearningProgress, Enrollment
+from collections import defaultdict
+from datetime import datetime
 import logging
+import pytz
 
 logger = logging.getLogger(__name__)
 
@@ -48,11 +51,17 @@ def dashboard():
         .order_by(JournalEntry.created_at.desc()).limit(3).all()
     
     recent_activity = []
+
+    def to_utc_iso(dt):
+        if not dt:
+            return None
+        return dt.replace(tzinfo=pytz.UTC).isoformat()
     
     for quiz in recent_quizzes:
         course = CourseService.get_by_course_id(quiz.course_id)
         recent_activity.append({
-            'timestamp': quiz.created_at.strftime("%Y-%m-%d %H:%M"),
+            'timestamp': to_utc_iso(quiz.created_at),
+            'sort_time': quiz.created_at or datetime.min,
             'type': 'Quiz',
             'course': course.title if course else quiz.course_id,
             'details': f"Completed quiz on {quiz.topic or 'General'} with score {quiz.percentage:.1f}%"
@@ -61,15 +70,18 @@ def dashboard():
     for journal in recent_journals:
         course = CourseService.get_by_course_id(journal.course_id)
         recent_activity.append({
-            'timestamp': journal.created_at.strftime("%Y-%m-%d %H:%M"),
+            'timestamp': to_utc_iso(journal.created_at),
+            'sort_time': journal.created_at or datetime.min,
             'type': f"{journal.journal_type.capitalize()} Journal",
             'course': course.title if course else journal.course_id,
             'details': f"Created entry with rating {journal.rating or 0}/10"
         })
     
-    # Sort by timestamp
-    recent_activity.sort(key=lambda x: x['timestamp'], reverse=True)
+    # Sort by actual datetime value
+    recent_activity.sort(key=lambda x: x['sort_time'], reverse=True)
     recent_activity = recent_activity[:5]
+    for activity in recent_activity:
+        activity.pop('sort_time', None)
     
     # Calculate total activities
     total_quizzes = QuizAttempt.query.filter_by(user_id=user_id).count()
@@ -92,32 +104,45 @@ def analytics():
         quiz_attempts = QuizAttempt.query.filter_by(user_id=user_id).all()
         journal_entries = JournalEntry.query.filter_by(user_id=user_id).all()
         enrollments = CourseService.get_user_enrollments(user_id)
+        enrollment_ids = [e.id for e in enrollments]
+
+        learning_progress_rows = []
+        if enrollment_ids:
+            learning_progress_rows = LearningProgress.query.filter(
+                LearningProgress.enrollment_id.in_(enrollment_ids)
+            ).all()
         
         # Basic counts
         total_quizzes = len(quiz_attempts)
         performance_journals = len([j for j in journal_entries if j.journal_type == 'performance'])
         reflection_journals = len([j for j in journal_entries if j.journal_type == 'reflection'])
         
-        # Calculate LIFETIME pages viewed and total time for engagement score
+        completed_topics_by_enrollment = defaultdict(set)
+        viewed_pages_by_topic = defaultdict(set)
+
         lifetime_pages_viewed = 0
         lifetime_total_time_seconds = 0
-        
-        # Get all page progress records for this user across ALL courses
-        for enrollment in enrollments:
-            all_page_progress = LearningProgress.query.filter_by(
-                enrollment_id=enrollment.id
-            ).filter(LearningProgress.page_id.isnot(None)).all()
-            
-            lifetime_pages_viewed += len(all_page_progress)
-            lifetime_total_time_seconds += sum(p.time_spent or 0 for p in all_page_progress)
+        for progress in learning_progress_rows:
+            if progress.page_id is not None:
+                lifetime_pages_viewed += 1
+                lifetime_total_time_seconds += progress.time_spent or 0
+                if progress.topic_id:
+                    viewed_pages_by_topic[(progress.enrollment_id, progress.topic_id)].add(progress.page_id)
+            elif progress.completed and progress.topic_id:
+                completed_topics_by_enrollment[progress.enrollment_id].add(progress.topic_id)
         
         # Calculate page-based analytics for PIE CHART (incomplete courses only)
         total_pages_incomplete = 0
         pages_viewed_incomplete = 0
         pages_completed = 0
         completed_topics_count = 0
+        modules_completed_by_enrollment = {}
         
         for enrollment in enrollments:
+            modules_completed_by_enrollment[enrollment.id] = len(
+                completed_topics_by_enrollment.get(enrollment.id, set())
+            )
+
             if enrollment.progress >= 100:  # Skip completed courses for pie chart
                 continue
                 
@@ -136,28 +161,20 @@ def analytics():
                 topic_pages = len(topic.get('pages', []))
                 total_pages_incomplete += topic_pages
                 
-                # Check if topic is completed
-                topic_completed = LearningProgress.query.filter_by(
-                    enrollment_id=enrollment.id,
-                    topic_id=topic['id'],
-                    page_id=None,
-                    completed=True
-                ).first()
+                topic_id = topic.get('id')
+                if not topic_id:
+                    continue
+
+                topic_completed = topic_id in completed_topics_by_enrollment.get(enrollment.id, set())
                 
                 if topic_completed:
                     completed_topics_count += 1
                     pages_completed += topic_pages
                 else:
-                    # Count individual page progress for incomplete topics only
+                    viewed_pages = viewed_pages_by_topic.get((enrollment.id, topic_id), set())
                     for i in range(topic_pages):
-                        page_id = f"{topic['id']}-page{i}"
-                        page_progress = LearningProgress.query.filter_by(
-                            enrollment_id=enrollment.id,
-                            topic_id=topic['id'],
-                            page_id=page_id
-                        ).first()
-                        
-                        if page_progress:
+                        page_id = f"{topic_id}-page{i}"
+                        if page_id in viewed_pages:
                             pages_viewed_incomplete += 1
         
         # Fix negative values for pie chart
@@ -196,7 +213,7 @@ def analytics():
                 'total_quizzes': total_quizzes,
                 'journal_entries': len(journal_entries),
                 'pages_viewed': lifetime_pages_viewed,
-                'total_time_spent': lifetime_total_time_seconds // 3600,
+                'total_time_spent': lifetime_total_time_seconds,
                 'topic_stats': {
                     'completed': pages_completed,
                     'in_progress': pages_in_progress,
@@ -215,14 +232,14 @@ def analytics():
             'quizzes_taken': total_quizzes,
             'quiz_highest_score': highest_quiz_score,
             'recent_quizzes': [{
-                'timestamp': q.created_at.strftime('%m/%d'),
+                'timestamp': q.created_at.replace(tzinfo=pytz.UTC).isoformat() if q.created_at else None,
                 'percentage': q.percentage
-            } for q in sorted(quiz_attempts, key=lambda x: x.created_at, reverse=True)[:10]],
+            } for q in sorted([q for q in quiz_attempts if q.created_at], key=lambda x: x.created_at, reverse=True)[:10]],
             'courses': [{
                 'name': e.course.title,
                 'progress': e.progress,
-                'modules_completed': completed_topics_count,
-                'total_modules': sum(len(e.course.get_content().get('topics', [])) for e in enrollments)
+                'modules_completed': modules_completed_by_enrollment.get(e.id, 0),
+                'total_modules': len(e.course.get_content().get('topics', []))
             } for e in enrollments],
             'predicted': predicted_grade
         })

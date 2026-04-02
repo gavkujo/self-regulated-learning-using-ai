@@ -1,12 +1,12 @@
 {% extends "chat_base.html" %}
 
-{% block title %}ELARA - {{ chat_type|capitalize }} Support{% endblock %}
+{% block title %}ELARA - {% if chat_type == 'srl' %}SRL{% else %}{{ chat_type|capitalize }}{% endif %} Support{% endblock %}
 
 {% block content %}
 <div class="chat-container">
     <div class="chat-sidebar">
         <div class="chat-info">
-            <h2>{{ chat_type|capitalize }} Support</h2>
+            <h2>{% if chat_type == 'srl' %}SRL{% else %}{{ chat_type|capitalize }}{% endif %} Support</h2>
             <p class="course-name">{{ course.name }}</p>
         </div>
         
@@ -72,7 +72,7 @@
                         {{ message.user|safe }}
                     </div>
                     {% if message.timestamp %}
-                    <div class="message-time">{{ message.timestamp }}</div>
+                    <div class="message-time js-local-time" data-utc="{{ message.timestamp }}">{{ message.timestamp }}</div>
                     {% endif %}
                 </div>
                 {% endif %}
@@ -82,7 +82,7 @@
                         {{ message.assistant|safe }}
                     </div>
                     {% if message.timestamp %}
-                    <div class="message-time">{{ message.timestamp }}</div>
+                    <div class="message-time js-local-time" data-utc="{{ message.timestamp }}">{{ message.timestamp }}</div>
                     {% endif %}
                 </div>
                 {% endif %}
@@ -527,12 +527,21 @@
         
         // New chat button handler
         document.getElementById('new-chat-btn').addEventListener('click', function() {
-            // Clear all messages except the first one (welcome message)
-            while (chatMessages.children.length > 1) {
-                chatMessages.removeChild(chatMessages.lastChild);
-            }
+            const courseId = document.getElementById('chat-form').getAttribute('data-course-id');
+            const chatType = document.getElementById('chat-form').getAttribute('data-chat-type');
             
-            // Focus on the input
+            fetch('/api/chat/clear', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ course_id: courseId, chat_type: chatType })
+            }).then(response => response.json()).then(data => {
+                if (data.success) {
+                    while (chatMessages.children.length > 1) {
+                        chatMessages.removeChild(chatMessages.lastChild);
+                    }
+                }
+            }).catch(err => console.error('Error clearing chat:', err));
+            
             chatInput.focus();
         });
         

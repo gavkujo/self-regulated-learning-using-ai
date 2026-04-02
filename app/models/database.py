@@ -103,7 +103,7 @@ class Enrollment(db.Model):
             'user_id': self.user_id,
             'course_id': self.course_id,
             'progress': self.progress,
-            'enrolled_at': self.enrolled_at.isoformat() if self.enrolled_at else None
+            'enrolled_at': self.enrolled_at.replace(tzinfo=pytz.UTC).isoformat() if self.enrolled_at else None
         }
 
 class JournalEntry(db.Model):
@@ -126,15 +126,24 @@ class JournalEntry(db.Model):
     user = db.relationship('User', back_populates='journal_entries', foreign_keys=[user_id])
     teacher = db.relationship('User', foreign_keys=[teacher_id], backref='teacher_comments')
     
+    @property
+    def created_at_sgt(self):
+        """Legacy timestamp accessor returning UTC ISO string."""
+        if self.created_at:
+            return self.created_at.replace(tzinfo=pytz.UTC).isoformat()
+        return ''
+    
+    @property
+    def commented_at_sgt(self):
+        """Legacy timestamp accessor returning UTC ISO string."""
+        if self.commented_at:
+            return self.commented_at.replace(tzinfo=pytz.UTC).isoformat()
+        return ''
+    
     def to_dict(self):
         """Convert to dictionary"""
-        # Convert to Singapore timezone
-        singapore_tz = pytz.timezone('Asia/Singapore')
-        if self.created_at:
-            sg_time = self.created_at.replace(tzinfo=pytz.UTC).astimezone(singapore_tz)
-            timestamp = sg_time.strftime("%Y-%m-%d %H:%M")
-        else:
-            timestamp = None
+        timestamp = self.created_at.replace(tzinfo=pytz.UTC).isoformat() if self.created_at else None
+        commented_at = self.commented_at.replace(tzinfo=pytz.UTC).isoformat() if self.commented_at else None
             
         return {
             'id': self.id,
@@ -143,7 +152,7 @@ class JournalEntry(db.Model):
             'suggestion': self.suggestion,
             'teacher_comment': self.teacher_comment,
             'teacher_username': self.teacher.username if self.teacher else None,
-            'commented_at': self.commented_at.strftime("%Y-%m-%d %H:%M") if self.commented_at else None,
+            'commented_at': commented_at,
             'timestamp': timestamp
         }
 
@@ -164,6 +173,13 @@ class QuizAttempt(db.Model):
     # Relationships
     user = db.relationship('User', back_populates='quiz_attempts')
     
+    @property
+    def created_at_sgt(self):
+        """Legacy timestamp accessor returning UTC ISO string."""
+        if self.created_at:
+            return self.created_at.replace(tzinfo=pytz.UTC).isoformat()
+        return ''
+    
     def get_questions(self):
         """Parse and return questions"""
         return json.loads(self.questions) if self.questions else []
@@ -181,7 +197,7 @@ class QuizAttempt(db.Model):
             'score': self.score,
             'total': self.total,
             'percentage': self.percentage,
-            'timestamp': self.created_at.strftime("%Y-%m-%d %H:%M") if self.created_at else None
+            'timestamp': self.created_at.replace(tzinfo=pytz.UTC).isoformat() if self.created_at else None
         }
 
 class LearningProgress(db.Model):
@@ -207,7 +223,7 @@ class LearningProgress(db.Model):
             'page_id': self.page_id,
             'time_spent': self.time_spent,
             'completed': self.completed,
-            'completed_at': self.completed_at.isoformat() if self.completed_at else None
+            'completed_at': self.completed_at.replace(tzinfo=pytz.UTC).isoformat() if self.completed_at else None
         }
 
 class ChatHistory(db.Model):
@@ -227,7 +243,7 @@ class ChatHistory(db.Model):
         return {
             'user': self.user_message,
             'assistant': self.bot_response,
-            'timestamp': self.created_at.isoformat() if self.created_at else None
+            'timestamp': self.created_at.replace(tzinfo=pytz.UTC).isoformat() if self.created_at else None
         }
 
 class CourseAdmin(db.Model):

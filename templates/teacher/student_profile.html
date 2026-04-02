@@ -52,7 +52,7 @@
                 {% for entry in forethought %}
                 <div class="journal-card">
                     <div class="journal-header">
-                        <span class="journal-date">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span class="journal-date js-local-time" data-utc="{{ entry.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') if entry.created_at else '' }}">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') if entry.created_at else '' }}</span>
                         <span class="rating-badge">Rating: {{ entry.rating }}/10</span>
                     </div>
                     <div class="journal-text">{{ entry.text }}</div>
@@ -64,8 +64,8 @@
                     <div class="teacher-comment">
                         <div class="comment-header">
                             <i class="fas fa-user-tie"></i>
-                            <strong>{{ entry.teacher_username }}</strong>
-                            <span>{{ entry.commented_at }}</span>
+                            <strong>{{ entry.teacher.username if entry.teacher else 'Teacher' }}</strong>
+                            <span class="js-local-time" data-utc="{{ entry.commented_at.strftime('%Y-%m-%dT%H:%M:%SZ') if entry.commented_at else '' }}">{{ entry.commented_at.strftime('%Y-%m-%d %H:%M') if entry.commented_at else '' }}</span>
                         </div>
                         <div class="comment-text">{{ entry.teacher_comment }}</div>
                     </div>
@@ -87,7 +87,7 @@
                 {% for entry in performance %}
                 <div class="journal-card">
                     <div class="journal-header">
-                        <span class="journal-date">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span class="journal-date js-local-time" data-utc="{{ entry.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') if entry.created_at else '' }}">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') if entry.created_at else '' }}</span>
                         <span class="rating-badge">Rating: {{ entry.rating }}/10</span>
                     </div>
                     <div class="journal-text">{{ entry.text }}</div>
@@ -99,8 +99,8 @@
                     <div class="teacher-comment">
                         <div class="comment-header">
                             <i class="fas fa-user-tie"></i>
-                            <strong>{{ entry.teacher_username }}</strong>
-                            <span>{{ entry.commented_at }}</span>
+                            <strong>{{ entry.teacher.username if entry.teacher else 'Teacher' }}</strong>
+                            <span class="js-local-time" data-utc="{{ entry.commented_at.strftime('%Y-%m-%dT%H:%M:%SZ') if entry.commented_at else '' }}">{{ entry.commented_at.strftime('%Y-%m-%d %H:%M') if entry.commented_at else '' }}</span>
                         </div>
                         <div class="comment-text">{{ entry.teacher_comment }}</div>
                     </div>
@@ -122,7 +122,7 @@
                 {% for entry in reflection %}
                 <div class="journal-card">
                     <div class="journal-header">
-                        <span class="journal-date">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span class="journal-date js-local-time" data-utc="{{ entry.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') if entry.created_at else '' }}">{{ entry.created_at.strftime('%Y-%m-%d %H:%M') if entry.created_at else '' }}</span>
                         <span class="rating-badge">Rating: {{ entry.rating }}/10</span>
                     </div>
                     <div class="journal-text">{{ entry.text }}</div>
@@ -134,8 +134,8 @@
                     <div class="teacher-comment">
                         <div class="comment-header">
                             <i class="fas fa-user-tie"></i>
-                            <strong>{{ entry.teacher_username }}</strong>
-                            <span>{{ entry.commented_at }}</span>
+                            <strong>{{ entry.teacher.username if entry.teacher else 'Teacher' }}</strong>
+                            <span class="js-local-time" data-utc="{{ entry.commented_at.strftime('%Y-%m-%dT%H:%M:%SZ') if entry.commented_at else '' }}">{{ entry.commented_at.strftime('%Y-%m-%d %H:%M') if entry.commented_at else '' }}</span>
                         </div>
                         <div class="comment-text">{{ entry.teacher_comment }}</div>
                     </div>
@@ -168,7 +168,7 @@
                     </div>
                     <div class="quiz-details">
                         <span>{{ quiz.score }}/{{ quiz.total }} correct</span>
-                        <span>{{ quiz.created_at.strftime('%Y-%m-%d') }}</span>
+                        <span class="js-local-time" data-utc="{{ quiz.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') if quiz.created_at else '' }}">{{ quiz.created_at.strftime('%Y-%m-%d %H:%M') if quiz.created_at else '' }}</span>
                     </div>
                 </div>
                 {% endfor %}

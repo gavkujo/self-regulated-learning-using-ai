@@ -73,7 +73,9 @@
                             {{ student.avg_score }}%
                         </span>
                     </td>
-                    <td>{{ student.last_activity.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <span class="js-local-time" data-format="date" data-utc="{{ student.last_activity.strftime('%Y-%m-%dT%H:%M:%SZ') if student.last_activity else '' }}">{{ student.last_activity.strftime('%Y-%m-%d') if student.last_activity else '' }}</span>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

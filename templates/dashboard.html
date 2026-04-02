@@ -22,12 +22,12 @@
     <div class="stat-card">
         <i class="fas fa-chart-line"></i>
         <h3>
-            {% set total_progress = 0 %}
+            {% set ns = namespace(total_progress=0) %}
             {% for course in courses %}
-                {% set total_progress = total_progress + course.progress %}
+                {% set ns.total_progress = ns.total_progress + course.progress %}
             {% endfor %}
             {% if courses|length > 0 %}
-                {{ (total_progress / courses|length)|round|default(0) }}%
+                {{ (ns.total_progress / courses|length)|round(1) }}%
             {% else %}
                 0%
             {% endif %}
@@ -51,7 +51,7 @@
                     <h3 class="course-title">{{ course.name }}</h3>
                     <p class="course-instructor">Instructor: {{ course.professor|default('Unknown') }}</p>
                     <div class="progress-container">
-                        <div class="progress-bar" data-progress="{{ course.progress|default(0)|round }}"></div>
+                        <div class="progress-bar" style="width: {{ course.progress|default(0)|round }}%"></div>
                     </div>
                     <p class="progress-text">{{ course.progress|round }}% Complete</p>
                 </div>
@@ -96,7 +96,7 @@
                     <div class="activity-content">
                         <div class="activity-header">
                             <h4>{{ activity.type }}</h4>
-                            <span class="activity-time">{{ activity.timestamp }}</span>
+                            <span class="activity-time js-local-time" data-utc="{{ activity.timestamp }}">{{ activity.timestamp or '' }}</span>
                         </div>
                         <p class="activity-details">{{ activity.details }}</p>
                         <p class="activity-course">{{ activity.course }}</p>

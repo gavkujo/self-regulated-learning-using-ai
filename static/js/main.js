@@ -1,6 +1,64 @@
 // Vision-Learning - Main JavaScript
 
+function parseUtcDate(rawValue) {
+    if (!rawValue) return null;
+
+    let normalized = String(rawValue).trim();
+
+    // If timezone is missing on an ISO-like value, treat it as UTC.
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(normalized)) {
+        normalized += 'Z';
+    }
+
+    const date = new Date(normalized);
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatLocalTimestamp(rawValue, format = 'datetime') {
+    const date = parseUtcDate(rawValue);
+    if (!date) return rawValue || '';
+
+    let options = {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    };
+
+    if (format === 'date') {
+        options = {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        };
+    } else if (format === 'time') {
+        options = {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        };
+    }
+
+    // Keep timezone local to the viewer, but lock display order/shape consistently.
+    return new Intl.DateTimeFormat('en-GB', options).format(date);
+}
+
+function localizeTimestampElements() {
+    const timeNodes = document.querySelectorAll('.js-local-time[data-utc]');
+    timeNodes.forEach(node => {
+        const rawValue = node.getAttribute('data-utc');
+        const format = node.getAttribute('data-format') || 'datetime';
+        node.textContent = formatLocalTimestamp(rawValue, format);
+    });
+}
+
+window.elaraFormatLocalTimestamp = formatLocalTimestamp;
+
 document.addEventListener('DOMContentLoaded', function() {
+    localizeTimestampElements();
+
     // Flash message close button
     const closeButtons = document.querySelectorAll('.flash-message .close-btn');
     closeButtons.forEach(button => {
@@ -63,47 +121,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Quiz functionality
-    const quizForm = document.getElementById('quiz-form');
-    if (quizForm) {
-        quizForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // Get selected answers
-            const answers = [];
-            const questions = document.querySelectorAll('.question-card');
-            
-            questions.forEach((question, index) => {
-                const selectedOption = question.querySelector('input[name="question' + index + '"]:checked');
-                if (selectedOption) {
-                    answers.push(parseInt(selectedOption.value));
-                } else {
-                    answers.push(null);
-                }
-            });
-            
-            // Check if all questions are answered
-            if (answers.includes(null)) {
-                alert('Please answer all questions before submitting.');
-                return;
-            }
-            
-            // Get quiz data
-            const courseId = quizForm.getAttribute('data-course-id');
-            const timestamp = quizForm.getAttribute('data-timestamp');
-            const correctAnswers = JSON.parse(quizForm.getAttribute('data-answers'));
-            
-            // Calculate score
-            let score = 0;
-            answers.forEach((answer, index) => {
-                if (answer === correctAnswers[index]) {
-                    score++;
-                }
-            });
-            
-            // Submit quiz results
-            submitQuizResults(courseId, timestamp, score, correctAnswers.length);
-        });
-    }
+    // NOTE: Quiz form submission is handled by inline JS in quiz.html template.
+    // Do not add a duplicate handler here.
 
     // Option selection highlighting
     const optionLabels = document.querySelectorAll('.option-label');
@@ -172,12 +191,34 @@ document.addEventListener('DOMContentLoaded', function() {
     // New chat functionality
     if (newChatBtn && chatMessages) {
         newChatBtn.addEventListener('click', function() {
-            // Clear all messages except the first one (welcome message)
-            while (chatMessages.children.length > 1) {
-                chatMessages.removeChild(chatMessages.lastChild);
+            const courseId = chatForm ? chatForm.getAttribute('data-course-id') : null;
+            const chatType = chatForm ? chatForm.getAttribute('data-chat-type') : null;
+            
+            if (courseId && chatType) {
+                // Clear history from database
+                fetch('/api/chat/clear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ course_id: courseId, chat_type: chatType })
+                }).then(response => response.json()).then(data => {
+                    if (data.success) {
+                        // Clear all messages except the first one (welcome message)
+                        while (chatMessages.children.length > 1) {
+                            chatMessages.removeChild(chatMessages.lastChild);
+                        }
+                    } else {
+                        alert('Failed to clear chat history');
+                    }
+                }).catch(err => {
+                    console.error('Error clearing chat:', err);
+                });
+            } else {
+                // Fallback: just clear DOM
+                while (chatMessages.children.length > 1) {
+                    chatMessages.removeChild(chatMessages.lastChild);
+                }
             }
             
-            // Focus on the input
             if (chatInput) {
                 chatInput.focus();
             }

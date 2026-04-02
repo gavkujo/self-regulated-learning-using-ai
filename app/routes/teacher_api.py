@@ -125,7 +125,7 @@ def add_journal_comment(entry_id):
             'message': 'Comment added',
             'comment': comment,
             'teacher_username': session['username'],
-            'commented_at': entry.commented_at.strftime("%Y-%m-%d %H:%M")
+            'commented_at': entry.commented_at.isoformat() if entry.commented_at else None
         })
     except Exception as e:
         db.session.rollback()

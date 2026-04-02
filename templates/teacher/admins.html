@@ -37,7 +37,7 @@
                         {% if admin.get('is_creator') %}
                         <span class="badge badge-primary">Creator</span>
                         {% endif %}
-                        <small>Added {{ admin.added_at.strftime('%Y-%m-%d') }}</small>
+                        <small>Added <span class="js-local-time" data-format="date" data-utc="{{ admin.added_at.strftime('%Y-%m-%dT%H:%M:%SZ') if admin.added_at else '' }}">{{ admin.added_at.strftime('%Y-%m-%d') if admin.added_at else '' }}</span></small>
                     </div>
                 </div>
                 {% if not admin.get('is_creator') %}

@@ -110,27 +110,38 @@ def quiz(course_id):
     quiz_data = None
     
     if quiz_id:
-        # Find quiz attempt
-        # Parse the timestamp and create a time range for database-agnostic querying
+        quiz_attempt = None
+
+        # Preferred lookup: stable primary key identifier
         try:
-            quiz_time = datetime.strptime(quiz_id, "%Y-%m-%d %H:%M")
-            # Query within the same minute (handles both SQLite and PostgreSQL)
             quiz_attempt = QuizAttempt.query.filter_by(
+                id=int(quiz_id),
                 user_id=user_id,
                 course_id=course_id
-            ).filter(
-                QuizAttempt.created_at >= quiz_time,
-                QuizAttempt.created_at < quiz_time + timedelta(minutes=1)
             ).first()
-        except ValueError:
+        except (TypeError, ValueError):
             quiz_attempt = None
+
+        # Backward-compatible lookup for older timestamp-style identifiers
+        if not quiz_attempt:
+            try:
+                quiz_time = datetime.strptime(quiz_id, "%Y-%m-%d %H:%M")
+                quiz_attempt = QuizAttempt.query.filter_by(
+                    user_id=user_id,
+                    course_id=course_id
+                ).filter(
+                    QuizAttempt.created_at >= quiz_time,
+                    QuizAttempt.created_at < quiz_time + timedelta(minutes=1)
+                ).first()
+            except ValueError:
+                quiz_attempt = None
         
         if quiz_attempt:
             quiz_started = True
             questions = quiz_attempt.get_questions()
             
             quiz_data = {
-                'id': quiz_id,
+                'id': quiz_attempt.id,
                 'time_limit': 15,
                 'points': 100,
                 'questions': [
