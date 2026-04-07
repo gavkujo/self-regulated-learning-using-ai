@@ -12,11 +12,85 @@ import json
 api_bp = Blueprint('api', __name__)
 logger = logging.getLogger(__name__)
 
+MAIN_QUIZ_DEFAULT_QUESTIONS = 10
+TOPIC_QUIZ_QUESTION_COUNT = 5
+
 # Initialize Bedrock service
 bedrock = BedrockService(
     region_name=os.environ.get('AWS_REGION', 'us-east-1'),
     model_id=os.environ.get('BEDROCK_MODEL_ID', 'anthropic.claude-3-sonnet-20240229-v1:0')
 )
+
+
+def _normalize_text(value):
+    """Normalize markdown-ish content into compact plain text."""
+    if not isinstance(value, str):
+        return ""
+
+    text = value.strip()
+    if not text:
+        return ""
+
+    text = re.sub(r'`{1,3}', '', text)
+    text = re.sub(r'[#>*_\[\]()]+', ' ', text)
+    text = re.sub(r'\s+', ' ', text)
+    return text.strip()
+
+
+def _build_quiz_context(course, topic_id=None, topic_title=None, max_chars=12000):
+    """Build a grounded text context from stored course content."""
+    content = course.get_content() or {}
+    topics = content.get('topics', []) if isinstance(content, dict) else []
+
+    selected_topics = []
+    if topic_id:
+        selected_topics = [t for t in topics if str(t.get('id', '')) == str(topic_id)]
+
+    if not selected_topics and topic_title:
+        needle = topic_title.strip().lower()
+        if needle:
+            selected_topics = [t for t in topics if needle in str(t.get('title', '')).lower()]
+
+    if not selected_topics and not (topic_id or topic_title):
+        selected_topics = topics
+
+    lines = [f"Course: {course.title}"]
+    if course.description:
+        lines.append(f"Description: {_normalize_text(course.description)}")
+    lines.append("Course Material Context:")
+
+    remaining = max_chars
+
+    def append_line(line):
+        nonlocal remaining
+        if remaining <= 0 or not line:
+            return
+
+        payload = f"{line}\n"
+        if len(payload) > remaining:
+            payload = payload[:remaining].rstrip() + "...\n"
+        lines.append(payload.rstrip())
+        remaining -= len(payload)
+
+    for topic in selected_topics:
+        topic_name = topic.get('title') or topic.get('id') or 'Untitled Topic'
+        append_line(f"Topic: {topic_name}")
+
+        for page in topic.get('pages', []):
+            page_title = page.get('title') or 'Untitled Page'
+            append_line(f"Page: {page_title}")
+
+            for section in page.get('sections', []):
+                section_text = _normalize_text(section.get('content', ''))
+                if not section_text:
+                    continue
+
+                if len(section_text) > 600:
+                    section_text = section_text[:600].rstrip() + '...'
+                append_line(f"- {section_text}")
+
+    context_text = "\n".join(lines).strip()
+    return context_text, selected_topics
 
 @api_bp.route('/register_course', methods=['POST'])
 @login_required
@@ -111,7 +185,9 @@ def generate_quiz():
     user_id = session['user_id']
     course_id = request.json.get('course_id')
     topic = request.json.get('topic')
-    num_questions = request.json.get('num_questions', 5)
+    topic_id = request.json.get('topic_id')
+    quiz_scope = (request.json.get('quiz_scope') or '').strip().lower()
+    requested_questions = request.json.get('num_questions')
     
     if not course_id:
         return jsonify({'success': False, 'message': 'Course ID is required'})
@@ -119,21 +195,72 @@ def generate_quiz():
     course = CourseService.get_by_course_id(course_id)
     if not course:
         return jsonify({'success': False, 'message': 'Course not found'})
+
+    if quiz_scope not in ['course', 'topic']:
+        quiz_scope = 'topic' if topic_id else 'course'
+
+    try:
+        requested_questions = int(requested_questions) if requested_questions is not None else None
+    except (TypeError, ValueError):
+        requested_questions = None
+
+    if quiz_scope == 'topic' or topic_id:
+        quiz_scope = 'topic'
+        num_questions = TOPIC_QUIZ_QUESTION_COUNT
+    else:
+        num_questions = requested_questions or MAIN_QUIZ_DEFAULT_QUESTIONS
+        num_questions = max(5, min(num_questions, 20))
+
+    context_text, selected_topics = _build_quiz_context(
+        course,
+        topic_id=topic_id,
+        topic_title=topic
+    )
+
+    if quiz_scope == 'topic' and not selected_topics:
+        return jsonify({'success': False, 'message': 'Selected topic not found in this course'})
+
+    selected_topic_title = None
+    if selected_topics:
+        selected_topic_title = selected_topics[0].get('title') or selected_topics[0].get('id')
+
+    if not context_text:
+        context_text = f"Course: {course.title}\nDescription: {course.description or ''}"
+
+    quiz_label = selected_topic_title if quiz_scope == 'topic' and selected_topic_title else (
+        topic if topic else 'Entire Course'
+    )
     
     try:
-        prompt = f"""Generate {num_questions} multiple-choice questions (MCQs) on the topic: "{topic or course.description}" from the course "{course.title}".
+        scope_text = selected_topic_title if quiz_scope == 'topic' else 'entire course'
+        prompt = f"""You are generating assessment questions strictly from provided course material.
 
-Each question must be in JSON format:
+Course: {course.title}
+Quiz Scope: {scope_text}
+Question Count: {num_questions}
+
+Use ONLY facts from the COURSE CONTEXT below.
+Do NOT introduce external facts, assumptions, or unsupported details.
+If context is limited, ask comprehension questions about what is explicitly present.
+
+COURSE CONTEXT:
+<context>
+{context_text}
+</context>
+
+Return ONLY a valid JSON array with exactly {num_questions} multiple-choice questions:
 [
-{{
-    "question": "...",
-    "options": ["A", "B", "C", "D"],
-    "answer": 0  # correct option index (0 to 3)
-}},
-...
+    {{
+        "question": "...",
+        "options": ["...", "...", "...", "..."],
+        "answer": 0
+    }}
 ]
 
-Only return valid JSON — no markdown, no explanations, no intro/outro text."""
+Rules:
+- "answer" must be an integer from 0 to 3.
+- "options" must contain exactly 4 choices.
+- Do not return markdown fences or additional prose."""
         
         response = bedrock.invoke_model(prompt)
         
@@ -149,26 +276,61 @@ Only return valid JSON — no markdown, no explanations, no intro/outro text."""
                 raise ValueError("Could not find JSON array in response")
         
         questions = json.loads(raw)
+
+        normalized_questions = []
+        for question in questions:
+            if not isinstance(question, dict):
+                continue
+
+            question_text = str(question.get('question', '')).strip()
+            options = question.get('options', [])
+            if not question_text or not isinstance(options, list) or len(options) < 4:
+                continue
+
+            clean_options = [str(opt).strip() for opt in options[:4]]
+            if any(not opt for opt in clean_options):
+                continue
+
+            try:
+                answer_index = int(question.get('answer', 0))
+            except (TypeError, ValueError):
+                answer_index = 0
+
+            if answer_index < 0 or answer_index > 3:
+                answer_index = 0
+
+            normalized_questions.append({
+                'question': question_text,
+                'options': clean_options,
+                'answer': answer_index
+            })
+
+            if len(normalized_questions) == num_questions:
+                break
+
+        if len(normalized_questions) < num_questions:
+            raise ValueError('AI response did not contain enough valid questions grounded in course context')
         
         # Create quiz attempt
         quiz_attempt = QuizAttempt(
             user_id=user_id,
             course_id=course_id,
-            topic=topic or "General",
-            total=len(questions)
+            topic=quiz_label,
+            total=len(normalized_questions)
         )
-        quiz_attempt.set_questions(questions)
+        quiz_attempt.set_questions(normalized_questions)
         
         db.session.add(quiz_attempt)
         db.session.commit()
         
         quiz_data = {
-            'id': quiz_attempt.created_at.strftime("%Y-%m-%d %H:%M"),
+            'id': quiz_attempt.id,
             'timestamp': quiz_attempt.created_at.strftime("%Y-%m-%d %H:%M"),
             'course_id': course_id,
             'course_name': course.title,
-            'questions': questions,
-            'topic': topic or "General"
+            'questions': normalized_questions,
+            'topic': quiz_label,
+            'scope': quiz_scope
         }
         
         return jsonify({'success': True, 'quiz': quiz_data})
@@ -418,10 +580,11 @@ Course: {course.description}"""
         else:  # srl
             journal_entries = JournalEntry.query.filter_by(
                 user_id=user_id,
-                course_id=course_id
-            ).order_by(JournalEntry.created_at.desc()).limit(5).all()
+                course_id=course_id,
+                journal_type='forethought'
+            ).order_by(JournalEntry.created_at.desc()).limit(1).all()
             
-            recent_goal = journal_entries[0].text if journal_entries and journal_entries[0].journal_type == 'forethought' else "No recent goals"
+            recent_goal = journal_entries[0].text if journal_entries else "No recent goals"
             
             system_prompt = f"""You are a Self-Regulated Learning (SRL) coach based on Zimmerman's model.
 Your role is to help the student reflect on their learning habits, improve study strategies, and stay motivated.
@@ -474,33 +637,72 @@ Guidelines:
         logger.error(f"Error in chat: {str(e)}")
         return jsonify({'success': False, 'message': 'Error processing chat message'})
 
+@api_bp.route('/chat/clear', methods=['POST'])
+@login_required
+def chat_clear():
+    """Clear chat history for a user/course/chat_type"""
+    user_id = session['user_id']
+    course_id = request.json.get('course_id')
+    chat_type = request.json.get('chat_type')
+    
+    if not all([course_id, chat_type]):
+        return jsonify({'success': False, 'message': 'Missing required fields'})
+    
+    try:
+        ChatHistory.query.filter_by(
+            user_id=user_id,
+            course_id=course_id,
+            chat_type=chat_type
+        ).delete()
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Chat history cleared'})
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error clearing chat: {str(e)}")
+        return jsonify({'success': False, 'message': 'Error clearing chat history'})
+
 @api_bp.route('/quiz/submit', methods=['POST'])
 @login_required
 def submit_quiz():
     """Submit quiz results"""
     user_id = session['user_id']
     course_id = request.json.get('course_id')
+    quiz_id = request.json.get('quiz_id')
     timestamp = request.json.get('timestamp')
     user_answers = request.json.get('user_answers')
     
-    if not all([course_id, timestamp, user_answers]):
+    if not course_id or user_answers is None or (quiz_id is None and not timestamp):
         return jsonify({'success': False, 'message': 'Missing required fields'})
     
     try:
-        # Find quiz attempt
-        # Parse the timestamp and create a time range for database-agnostic querying
-        try:
-            quiz_time = datetime.strptime(timestamp, "%Y-%m-%d %H:%M")
-            # Query within the same minute (handles both SQLite and PostgreSQL)
-            quiz_attempt = QuizAttempt.query.filter_by(
+        def find_quiz_by_timestamp(ts_value):
+            try:
+                quiz_time = datetime.strptime(ts_value, "%Y-%m-%d %H:%M")
+            except (TypeError, ValueError):
+                return None
+
+            return QuizAttempt.query.filter_by(
                 user_id=user_id,
                 course_id=course_id
             ).filter(
                 QuizAttempt.created_at >= quiz_time,
                 QuizAttempt.created_at < quiz_time + timedelta(minutes=1)
             ).first()
-        except ValueError:
-            return jsonify({'success': False, 'message': 'Invalid timestamp format'})
+
+        quiz_attempt = None
+        if quiz_id is not None:
+            try:
+                quiz_attempt = QuizAttempt.query.filter_by(
+                    id=int(quiz_id),
+                    user_id=user_id,
+                    course_id=course_id
+                ).first()
+            except (TypeError, ValueError):
+                # Backward-compatible support for older timestamp-style quiz identifiers
+                quiz_attempt = find_quiz_by_timestamp(str(quiz_id))
+
+        if not quiz_attempt and timestamp:
+            quiz_attempt = find_quiz_by_timestamp(timestamp)
         
         if not quiz_attempt:
             return jsonify({'success': False, 'message': 'Quiz not found'})
@@ -509,15 +711,22 @@ def submit_quiz():
         score = 0
         correct_answers = []
         feedback = []
-        
+
         for i, question in enumerate(questions):
             if i < len(user_answers) and user_answers[i] is not None:
                 correct_answer_index = question.get('answer', 0)
                 user_answer_index = user_answers[i]
+
+                try:
+                    user_answer_index = int(user_answer_index)
+                except (TypeError, ValueError):
+                    feedback.append("Invalid answer format received. Please retry this quiz question.")
+                    continue
                 
                 if user_answer_index == correct_answer_index + 1:  # User answers are 1-indexed
                     score += 1
                     correct_answers.append(i)
+                    feedback.append(None)  # placeholder to keep indices aligned
                 else:
                     # Generate AI feedback for incorrect answers
                     try:
@@ -532,7 +741,7 @@ Correct Answer: {correct_option}
 Student's Answer: {user_option}
 Course: {course.title if course else 'General'}
 
-Provide constructive feedback explaining why the correct answer is right and what concept the student should review."""
+Provide constructive feedback explaining why the correct answer is right and what concept the student should review. Talk directly to the student in an encouraging tone (instead of 'the student' say 'you')."""
                         
                         ai_feedback = bedrock.invoke_model(feedback_prompt)
                         feedback.append(ai_feedback.strip())
@@ -540,6 +749,8 @@ Provide constructive feedback explaining why the correct answer is right and wha
                         logger.error(f"Error generating AI feedback: {str(e)}")
                         correct_option = question.get('options', [])[correct_answer_index] if correct_answer_index < len(question.get('options', [])) else "Unknown"
                         feedback.append(f"The correct answer is: {correct_option}. Review the related concepts to improve your understanding.")
+            else:
+                feedback.append(None)  # unanswered question placeholder
         
         quiz_attempt.score = score
         quiz_attempt.percentage = (score / quiz_attempt.total * 100) if quiz_attempt.total > 0 else 0

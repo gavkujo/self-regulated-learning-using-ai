@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Vision-Learning - {{ course.title }}{% endblock %}
+{% block title %}ELARA - {{ course.title }}{% endblock %}
 
 {% block content %}
 <div class="learn-container" data-course-id="{{ course_id }}" data-topic-id="{{ current_topic.id if current_topic else '' }}" data-page-idx="{{ request.args.get('page', '0') }}">
@@ -92,9 +92,38 @@
                                 </div>
                             {% elif section.type == 'video' %}
                                 <div class="content-section video-section">
-                                    <div class="video-container">
-                                        <iframe src="{{ section.content }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                    <div class="video-container" data-video-url="{{ section.content }}">
+                                        {% if section.content %}
+                                            <iframe 
+                                                src="about:blank"
+                                                data-original-src="{{ section.content }}"
+                                                title="Course Video"
+                                                frameborder="0" 
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                                referrerpolicy="strict-origin-when-cross-origin"
+                                                allowfullscreen
+                                                loading="lazy">
+                                            </iframe>
+                                            <div class="video-fallback" style="display: none;">
+                                                <i class="fas fa-external-link-alt"></i>
+                                                <p>This video cannot be embedded here.</p>
+                                                <a href="{{ section.content }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm video-fallback-link">
+                                                    Open Video Link
+                                                </a>
+                                            </div>
+                                        {% else %}
+                                            <div class="video-placeholder">
+                                                <i class="fas fa-video"></i>
+                                                <p>Video content not available</p>
+                                            </div>
+                                        {% endif %}
                                     </div>
+                                    {% if section.content %}
+                                    <p class="video-direct-link">
+                                        Having trouble loading the video?
+                                        <a href="{{ section.content }}" target="_blank" rel="noopener noreferrer">Open video in a new tab</a>.
+                                    </p>
+                                    {% endif %}
                                 </div>
                             {% endif %}
                         {% endfor %}
@@ -112,9 +141,14 @@
                                     Next <i class="fas fa-chevron-right"></i>
                                 </a>
                                 {% else %}
-                                <a href="#" id="complete-topic" data-course="{{ course_id }}" data-topic="{{ current_topic.id }}" class="btn btn-success">
-                                    Complete Topic <i class="fas fa-check"></i>
-                                </a>
+                                <div class="topic-action-row">
+                                    <a href="#" id="complete-topic" data-course="{{ course_id }}" data-topic="{{ current_topic.id }}" class="btn btn-success">
+                                        Complete Topic <i class="fas fa-check"></i>
+                                    </a>
+                                    <a href="#" id="test-topic-quiz" data-course="{{ course_id }}" data-topic="{{ current_topic.id }}" data-topic-title="{{ current_topic.title }}" class="btn btn-primary">
+                                        Test This Topic! <i class="fas fa-vial"></i>
+                                    </a>
+                                </div>
                                 {% endif %}
                             </div>
                         </div>
@@ -318,6 +352,50 @@
                 });
             });
         }
+
+        // Handle topic-specific quiz generation
+        const testTopicQuizBtn = document.getElementById('test-topic-quiz');
+        if (testTopicQuizBtn) {
+            testTopicQuizBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const courseId = this.getAttribute('data-course');
+                const topicId = this.getAttribute('data-topic');
+                const topicTitle = this.getAttribute('data-topic-title');
+                const originalHtml = this.innerHTML;
+
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Quiz...';
+                this.style.pointerEvents = 'none';
+
+                fetch('/api/quiz/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId,
+                        topic_id: topicId,
+                        topic: topicTitle,
+                        num_questions: 5,
+                        quiz_scope: 'topic'
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = `/course/${courseId}/quiz?quiz_id=${data.quiz.id}`;
+                    } else {
+                        throw new Error(data.message || 'Failed to generate topic quiz');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert(error.message || 'An error occurred while generating the topic quiz.');
+                    this.innerHTML = originalHtml;
+                    this.style.pointerEvents = 'auto';
+                });
+            });
+        }
         
         // Track page view time for progress tracking
         let startTime = Date.now();
@@ -372,6 +450,142 @@
                 // Mark the current page as viewed before navigating
                 markPageViewed();
             });
+        });
+        
+        // Handle video iframe errors
+        function normalizeVideoUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') {
+                return null;
+            }
+
+            const trimmed = rawUrl.trim();
+            if (!trimmed) {
+                return null;
+            }
+
+            const maybeAbsolute = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+            let url;
+
+            try {
+                url = new URL(maybeAbsolute);
+            } catch (_error) {
+                return null;
+            }
+
+            const host = url.hostname.toLowerCase();
+
+            if (host.includes('youtube.com') || host.includes('youtu.be')) {
+                let videoId = '';
+
+                if (host.includes('youtu.be')) {
+                    videoId = url.pathname.split('/').filter(Boolean)[0] || '';
+                } else if (url.pathname.startsWith('/watch')) {
+                    videoId = url.searchParams.get('v') || '';
+                } else if (url.pathname.startsWith('/embed/')) {
+                    videoId = url.pathname.split('/embed/')[1].split('/')[0] || '';
+                } else if (url.pathname.startsWith('/shorts/')) {
+                    videoId = url.pathname.split('/shorts/')[1].split('/')[0] || '';
+                }
+
+                if (!videoId) {
+                    return null;
+                }
+
+                const embedUrl = new URL(`https://www.youtube.com/embed/${videoId}`);
+                const start = url.searchParams.get('t') || url.searchParams.get('start');
+                if (start) {
+                    embedUrl.searchParams.set('start', start.replace('s', ''));
+                }
+                return embedUrl.toString();
+            }
+
+            if (host.includes('vimeo.com')) {
+                const segments = url.pathname.split('/').filter(Boolean);
+                const videoId = segments[segments.length - 1] || '';
+                if (!videoId) {
+                    return null;
+                }
+                return `https://player.vimeo.com/video/${videoId}`;
+            }
+
+            if (host.includes('loom.com')) {
+                const segments = url.pathname.split('/').filter(Boolean);
+                const shareIndex = segments.indexOf('share');
+                const videoId = shareIndex >= 0 ? segments[shareIndex + 1] : '';
+                if (!videoId) {
+                    return null;
+                }
+                return `https://www.loom.com/embed/${videoId}`;
+            }
+
+            if (url.pathname.includes('/embed/')) {
+                return url.toString();
+            }
+
+            return null;
+        }
+
+        function showVideoFallback(container, originalUrl, reason) {
+            const iframe = container.querySelector('iframe');
+            const fallback = container.querySelector('.video-fallback');
+            const fallbackLink = container.querySelector('.video-fallback-link');
+
+            if (iframe) {
+                iframe.style.display = 'none';
+                iframe.removeAttribute('src');
+            }
+
+            if (fallbackLink && originalUrl) {
+                fallbackLink.href = originalUrl;
+            }
+
+            if (fallback) {
+                fallback.style.display = 'flex';
+            } else {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'video-placeholder';
+                placeholder.innerHTML = '<i class="fas fa-exclamation-triangle"></i><p>Video is unavailable. Use the direct link.</p>';
+                container.appendChild(placeholder);
+            }
+
+            if (reason) {
+                console.warn('Video fallback activated:', reason, originalUrl || '');
+            }
+        }
+
+        document.querySelectorAll('.video-container').forEach(container => {
+            const iframe = container.querySelector('iframe');
+            if (!iframe) {
+                return;
+            }
+
+            const originalUrl = iframe.dataset.originalSrc || container.dataset.videoUrl || '';
+            const embedUrl = normalizeVideoUrl(originalUrl);
+
+            if (!embedUrl) {
+                showVideoFallback(container, originalUrl, 'Unsupported or invalid video URL');
+                return;
+            }
+
+            let didLoad = false;
+            const timeoutId = setTimeout(() => {
+                if (!didLoad) {
+                    showVideoFallback(container, originalUrl, 'Timed out loading embedded video');
+                }
+            }, 8000);
+
+            iframe.addEventListener('error', function() {
+                clearTimeout(timeoutId);
+                showVideoFallback(container, originalUrl, 'Iframe error event');
+            });
+
+            iframe.addEventListener('load', function() {
+                didLoad = true;
+                clearTimeout(timeoutId);
+                console.log('Video loaded successfully:', embedUrl);
+            });
+
+            iframe.src = embedUrl;
         });
     });
 </script>
@@ -660,6 +874,112 @@
         margin: 20px 0;
     }
     
+    .content-section {
+        margin-bottom: 30px;
+    }
+    
+    .text-section {
+        line-height: 1.6;
+    }
+    
+    .image-section {
+        text-align: center;
+    }
+    
+    .image-section img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .video-section {
+        margin: 30px 0;
+    }
+    
+    .video-container {
+        position: relative;
+        width: 100%;
+        height: 0;
+        padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        overflow: hidden;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .video-placeholder {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--background-dark);
+        color: var(--text-light);
+        border-radius: 8px;
+    }
+    
+    .video-placeholder i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: var(--text-tertiary);
+    }
+    
+    .video-placeholder p {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .video-fallback {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 12px;
+        padding: 20px;
+        background: var(--background-dark);
+        color: var(--text-light);
+        border-radius: 8px;
+    }
+
+    .video-fallback i {
+        font-size: 1.8rem;
+        color: var(--text-tertiary);
+    }
+
+    .video-fallback p {
+        margin: 0;
+    }
+
+    .video-direct-link {
+        margin: 12px 4px 0;
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+
+    .video-direct-link a {
+        color: var(--primary-color);
+        text-decoration: underline;
+    }
+    
     .module-content blockquote {
         border-left: 3px solid var(--primary-color);
         padding: 15px 20px;
@@ -803,6 +1123,12 @@
         display: flex;
         gap: 10px;
     }
+
+    .topic-action-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
     
     .content-footer {
         display: flex;
@@ -886,6 +1212,16 @@
         
         .learn-sidebar {
             display: none;
+        }
+
+        .topic-action-row {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .topic-action-row .btn {
+            width: 100%;
+            text-align: center;
         }
     }
 </style>

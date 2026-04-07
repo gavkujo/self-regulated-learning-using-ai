@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Vision-Learning - Journal for {{ course.name }}{% endblock %}
+{% block title %}ELARA - Journal for {{ course.name }}{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -49,7 +49,7 @@
                 {% for entry in forethought_entries %}
                 <div class="journal-entry">
                     <div class="journal-entry-header">
-                        <span class="journal-entry-date">{{ entry.timestamp }}</span>
+                        <span class="journal-entry-date js-local-time" data-utc="{{ entry.timestamp }}">{{ entry.timestamp or '' }}</span>
                         <span class="journal-entry-rating">Goal Specificity Score: {{ entry.rating }}/10</span>
                     </div>
                     <div class="journal-entry-text">{{ entry.text }}</div>
@@ -59,7 +59,7 @@
                         <div class="feedback-header">
                             <i class="fas fa-chalkboard-teacher"></i>
                             <strong>Teacher Feedback from {{ entry.teacher_username }}</strong>
-                            <span class="feedback-date">{{ entry.commented_at }}</span>
+                            <span class="feedback-date js-local-time" data-utc="{{ entry.commented_at }}">{{ entry.commented_at or '' }}</span>
                         </div>
                         <div class="feedback-text">{{ entry.teacher_comment }}</div>
                     </div>
@@ -108,7 +108,7 @@
                 {% for entry in performance_entries %}
                 <div class="journal-entry">
                     <div class="journal-entry-header">
-                        <span class="journal-entry-date">{{ entry.timestamp }}</span>
+                        <span class="journal-entry-date js-local-time" data-utc="{{ entry.timestamp }}">{{ entry.timestamp or '' }}</span>
                         <span class="journal-entry-rating">Action Clarity Score: {{ entry.rating }}/10</span>
                     </div>
                     <div class="journal-entry-text">{{ entry.text }}</div>
@@ -118,7 +118,7 @@
                         <div class="feedback-header">
                             <i class="fas fa-chalkboard-teacher"></i>
                             <strong>Teacher Feedback from {{ entry.teacher_username }}</strong>
-                            <span class="feedback-date">{{ entry.commented_at }}</span>
+                            <span class="feedback-date js-local-time" data-utc="{{ entry.commented_at }}">{{ entry.commented_at or '' }}</span>
                         </div>
                         <div class="feedback-text">{{ entry.teacher_comment }}</div>
                     </div>
@@ -167,7 +167,7 @@
                 {% for entry in reflection_entries %}
                 <div class="journal-entry">
                     <div class="journal-entry-header">
-                        <span class="journal-entry-date">{{ entry.timestamp }}</span>
+                        <span class="journal-entry-date js-local-time" data-utc="{{ entry.timestamp }}">{{ entry.timestamp or '' }}</span>
                         <span class="journal-entry-rating">Reflection Depth Score: {{ entry.rating }}/10</span>
                     </div>
                     <div class="journal-entry-text">{{ entry.text }}</div>
@@ -177,7 +177,7 @@
                         <div class="feedback-header">
                             <i class="fas fa-chalkboard-teacher"></i>
                             <strong>Teacher Feedback from {{ entry.teacher_username }}</strong>
-                            <span class="feedback-date">{{ entry.commented_at }}</span>
+                            <span class="feedback-date js-local-time" data-utc="{{ entry.commented_at }}">{{ entry.commented_at or '' }}</span>
                         </div>
                         <div class="feedback-text">{{ entry.teacher_comment }}</div>
                     </div>

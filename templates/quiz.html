@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Vision-Learning - Quiz for {{ course.name }}{% endblock %}
+{% block title %}ELARA - Quiz for {{ course.name }}{% endblock %}
 
 {% block content %}
 <div class="quiz-container">
@@ -34,9 +34,9 @@
                 <div class="quiz-rules">
                     <h3>Rules:</h3>
                     <ul>
-                        <li>Click "Start Quiz" to generate 5 questions using AI.</li>
+                        <li>Click "Start Quiz" to generate 10 questions using AI.</li>
                         <li>You have 15 minutes to complete the quiz.</li>
-                        <li>Each question is worth 20 points.</li>
+                        <li>Each question is worth 10 points.</li>
                         <li>You can attempt this quiz multiple times.</li>
                         <li>Your highest score will be recorded.</li>
                     </ul>
@@ -553,7 +553,7 @@
                     },
                     body: JSON.stringify({
                         course_id: courseId,
-                        num_questions: 5  // Default to 5 questions
+                        num_questions: 10
                     })
                 })
                 .then(response => {
@@ -762,6 +762,7 @@
                     },
                     body: JSON.stringify({
                         course_id: courseId,
+                        quiz_id: quizId,
                         timestamp: quizId,
                         user_answers: answers,
                         total: answers.length

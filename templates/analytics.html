@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Vision-Learning - Learning Analytics{% endblock %}
+{% block title %}ELARA - Learning Analytics{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -652,34 +652,106 @@
             notStartedPercent = Math.round(((topicStats.not_started || 0) / totalTopics) * 100);
         }
         
+        // Ensure percentages add up to 100
+        const totalPercent = completedPercent + inProgressPercent + notStartedPercent;
+        if (totalPercent !== 100 && totalTopics > 0) {
+            notStartedPercent = 100 - completedPercent - inProgressPercent;
+        }
+        
         const progressChart = new Chart(progressCtx, {
             type: 'doughnut',
             data: {
                 labels: ['Completed', 'In Progress', 'Not Started'],
                 datasets: [{
                     data: [completedPercent, inProgressPercent, notStartedPercent],
-                    backgroundColor: ['#1cc88a', '#4e73df', '#e0e0e0']
+                    backgroundColor: ['#1cc88a', '#4e73df', '#e0e0e0'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '70%'
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '%';
+                            }
+                        }
+                    }
+                }
             }
         });
         
         // Quiz Scores Chart
         const quizScoresCtx = document.getElementById('quiz-scores-chart').getContext('2d');
         
-        // Initialize quiz data with default values
+        // Get actual quiz data from backend
+        const recentQuizzes = {{ analytics.recent_quizzes|default([])|tojson }};
+        
+        const dayBuckets = new Map();
+        if (recentQuizzes && recentQuizzes.length > 0) {
+            recentQuizzes.forEach(quiz => {
+                if (!quiz || !quiz.timestamp) return;
+
+                const parsed = new Date(quiz.timestamp);
+                if (Number.isNaN(parsed.getTime())) return;
+
+                // Group by the viewer's local calendar day.
+                const year = parsed.getFullYear();
+                const month = parsed.getMonth();
+                const day = parsed.getDate();
+                const bucketKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+                if (!dayBuckets.has(bucketKey)) {
+                    dayBuckets.set(bucketKey, {
+                        date: new Date(year, month, day),
+                        total: 0,
+                        count: 0
+                    });
+                }
+
+                const bucket = dayBuckets.get(bucketKey);
+                bucket.total += Number(quiz.percentage || 0);
+                bucket.count += 1;
+            });
+        }
+
+        const allTimePoints = Array.from(dayBuckets.values())
+            .sort((a, b) => a.date - b.date)
+            .map(point => ({
+                label: new Intl.DateTimeFormat('en-GB', {
+                    day: '2-digit',
+                    month: 'short'
+                }).format(point.date),
+                score: Math.round((point.total / Math.max(point.count, 1)) * 10) / 10,
+                date: point.date
+            }));
+
+        const weekStart = new Date();
+        weekStart.setHours(0, 0, 0, 0);
+        weekStart.setDate(weekStart.getDate() - 6);
+
+        const thisWeekPoints = allTimePoints.filter(point => point.date >= weekStart);
+
+        // Initialize quiz data with normalized values.
         const quizData = {
             allTime: {
-                labels: ['No Data'],
-                data: [0]
+                labels: allTimePoints.length > 0 ? allTimePoints.map(p => p.label) : ['No Data'],
+                data: allTimePoints.length > 0 ? allTimePoints.map(p => p.score) : [0]
             },
             thisWeek: {
-                labels: ['No Data'],
-                data: [0]
+                labels: thisWeekPoints.length > 0 ? thisWeekPoints.map(p => p.label) : ['No Data'],
+                data: thisWeekPoints.length > 0 ? thisWeekPoints.map(p => p.score) : [0]
             }
         };
         
@@ -689,7 +761,7 @@
             data: {
                 labels: quizData.allTime.labels,
                 datasets: [{
-                    label: 'Quiz Scores (%)',
+                    label: quizData.allTime.labels[0] === 'No Data' ? 'No Quiz Data' : 'Quiz Scores (%)',
                     data: quizData.allTime.data,
                     borderColor: '#4e73df',
                     backgroundColor: 'rgba(78, 115, 223, 0.1)',
@@ -713,35 +785,37 @@
             }
         });
         
-        // Update quiz data with actual data if available
-        {% if analytics.recent_quizzes %}
-        const actualQuizData = {
-            labels: [{% for quiz in analytics.recent_quizzes %}'{{ quiz.timestamp }}'{% if not loop.last %},{% endif %}{% endfor %}],
-            data: [{% for quiz in analytics.recent_quizzes %}{{ quiz.percentage }}{% if not loop.last %},{% endif %}{% endfor %}]
-        };
-        
-        if (actualQuizData.labels.length > 0) {
-            quizScoresChart.data.labels = actualQuizData.labels;
-            quizScoresChart.data.datasets[0].data = actualQuizData.data;
-            quizScoresChart.data.datasets[0].label = 'Your Quiz Scores (%)';
-            quizScoresChart.update();
-        }
-        {% endif %}
-        
         // Journal Scores Chart
         const journalScoresCtx = document.getElementById('journal-scores-chart').getContext('2d');
         
-        // Create journal scores chart with actual data
+        // Get journal data from backend
+        const journalEntries = {{ analytics.engagement.journal_entries|default(0) }};
+        const goalScore = {{ analytics.engagement.goal_specificity_score|default(0) }};
+        const performanceScore = {{ analytics.engagement.performance_score|default(0) }};
+        const reflectionScore = {{ analytics.engagement.reflection_depth_score|default(0) }};
+        
+        let journalLabels = ['No Data'];
+        let journalData = [0];
+        let journalLabel = 'No Journal Entries';
+        
+        if (journalEntries > 0) {
+            journalLabels = ['Forethought', 'Performance', 'Reflection'];
+            journalData = [goalScore, performanceScore, reflectionScore];
+            journalLabel = 'Journal Ratings';
+        }
+        
+        // Create journal scores chart
         const journalScoresChart = new Chart(journalScoresCtx, {
             type: 'line',
             data: {
-                labels: ['No Data'],
+                labels: journalLabels,
                 datasets: [{
-                    label: 'No Journal Entries',
-                    data: [0],
+                    label: journalLabel,
+                    data: journalData,
                     borderColor: '#4e73df',
-                    backgroundColor: 'transparent',
-                    borderWidth: 2
+                    backgroundColor: journalEntries > 0 ? 'rgba(78, 115, 223, 0.1)' : 'transparent',
+                    borderWidth: 2,
+                    fill: journalEntries > 0
                 }]
             },
             options: {
@@ -759,24 +833,6 @@
             }
         });
         
-        // Update with actual journal data if available
-        {% if analytics.engagement.journal_entries > 0 %}
-        const journalData = {
-            labels: ['Forethought', 'Performance', 'Reflection'],
-            datasets: [{
-                label: 'Journal Ratings',
-                data: [{{ analytics.engagement.goal_specificity_score|default(0) }}, {{ analytics.engagement.performance_score|default(0) }}, {{ analytics.engagement.reflection_depth_score|default(0) }}],
-                borderColor: '#4e73df',
-                backgroundColor: 'rgba(78, 115, 223, 0.1)',
-                borderWidth: 2,
-                fill: true
-            }]
-        };
-        
-        journalScoresChart.data = journalData;
-        journalScoresChart.update();
-        {% endif %}
-        
         // View options for quiz scores chart
         const viewOptions = document.querySelectorAll('.view-option');
         viewOptions.forEach(option => {
@@ -792,9 +848,11 @@
                 if (view === 'all-time') {
                     quizScoresChart.data.labels = quizData.allTime.labels;
                     quizScoresChart.data.datasets[0].data = quizData.allTime.data;
+                    quizScoresChart.data.datasets[0].label = quizData.allTime.labels[0] === 'No Data' ? 'No Quiz Data' : 'Quiz Scores (%)';
                 } else if (view === 'this-week') {
                     quizScoresChart.data.labels = quizData.thisWeek.labels;
                     quizScoresChart.data.datasets[0].data = quizData.thisWeek.data;
+                    quizScoresChart.data.datasets[0].label = quizData.thisWeek.labels[0] === 'No Data' ? 'No Quiz Data (This Week)' : 'Quiz Scores (%) - This Week';
                 }
                 
                 // Update chart
