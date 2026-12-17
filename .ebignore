@@ -12,3 +12,5 @@ user_data/
 venv/
 .vscode/
 .idea/
+*.zip
+test_exports/

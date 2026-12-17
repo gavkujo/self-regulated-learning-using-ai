@@ -119,6 +119,8 @@ zip -r "$PACKAGE_NAME" . \
      "var/*" \
      "instance/*" \
      "*.zip" \
+     ".env" \
+     "test_exports/*" \
      "feature_audit_checklist.md" \
      "software_requirements_doc.md" \
      "node_modules/*" \
