@@ -2,6 +2,8 @@
 
 ELARA is an AI-supported learning platform built with Flask and SQLAlchemy, deployed on AWS, and backed by a hosted PostgreSQL database.
 
+_Development began in October 2025; the codebase moved to git in February 2026._
+
 ## System Overview
 
 ELARA supports two core personas:
